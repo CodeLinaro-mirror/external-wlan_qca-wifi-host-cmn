@@ -82,6 +82,16 @@ wmi_unified_nan_start_req(wmi_unified_t wmi_handle,
 #endif
 
 /**
+ * wmi_unified_nan_change_conf_req() - Request to change NAN configuration
+ * @wmi_handle: wmi handle
+ * @nan_req: Pointer to NAN change config request structure
+ *
+ * Return: QDF_STATUS
+ */
+QDF_STATUS wmi_unified_nan_change_conf_req(wmi_unified_t wmi_handle,
+					   struct nan_change_conf_req *nan_req);
+
+/**
  * wmi_unified_ndp_initiator_req_cmd_send - api to send initiator request to FW
  * @wmi_handle: wmi handle
  * @req: pointer to request buffer
