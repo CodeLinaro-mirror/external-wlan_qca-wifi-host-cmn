@@ -506,6 +506,8 @@ struct wlan_connect_rsp_ies {
  * @pmkid: fils pmkid
  * @update_erp_next_seq_num: if seq update required
  * @next_erp_seq_num: next seq number
+ * @kde_data_len: KDE data length
+ * @kde_data: KDE data buffer
  */
 struct wlan_roam_sync_info {
 	uint8_t auth_status;
@@ -524,6 +526,8 @@ struct wlan_roam_sync_info {
 	uint8_t pmkid[PMKID_LEN];
 	bool update_erp_next_seq_num;
 	uint16_t next_erp_seq_num;
+	uint8_t kde_data_len;
+	uint8_t kde_data[255];
 };
 #endif
 

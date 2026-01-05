@@ -730,6 +730,22 @@ static int osif_send_roam_auth_event(struct wlan_objmgr_vdev *vdev,
 		}
 	}
 
+	/* Send KDE data if present */
+	if (roaming_info->kde_data_len) {
+		if (nla_put(skb, QCA_WLAN_VENDOR_ATTR_ROAM_AUTH_AP_KDE_INFO,
+			    roaming_info->kde_data_len,
+			    roaming_info->kde_data)) {
+			osif_err("KDE data send fail, len: %d",
+				 roaming_info->kde_data_len);
+			goto nla_put_failure;
+		}
+		osif_debug("KDE data sent to userspace, len: %d",
+			   roaming_info->kde_data_len);
+		QDF_TRACE_HEX_DUMP(QDF_MODULE_ID_HDD, QDF_TRACE_LEVEL_DEBUG,
+				   roaming_info->kde_data,
+				   roaming_info->kde_data_len);
+	}
+
 	if (wlan_vdev_mlme_is_mlo_vdev(vdev)) {
 		status = osif_send_roam_auth_mlo_links_event(skb, vdev,
 							     osif_priv,
