@@ -347,6 +347,8 @@
 #define WLAN_EHT_CAPABILITY_PRESENT 1
 #endif
 
+#define WLAN_CFG80211_NETDEV_TO_WDEV_CONVERSION 1
+
 /*
  * CFG80211_EXT_FEATURE_AP_PMKSA_CACHING
  * Used to indicate Linux kernel contains support to cache PMKSA for AP mode
