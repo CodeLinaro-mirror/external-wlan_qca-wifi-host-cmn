@@ -790,6 +790,10 @@ static const uint32_t vdev_param_tlv[] = {
 	PARAM_MAP(vdev_param_cck_support, VDEV_PARAM_CCK_SUPPORT),
 	PARAM_MAP(vdev_param_su_txop_burst_limit_us,
 		  VDEV_PARAM_SU_TXOP_BURST_LIMIT_US),
+	PARAM_MAP(vdev_param_enable_twt_concurrency,
+		  VDEV_PARAM_ENABLE_TWT_CONCURRENCY),
+	PARAM_MAP(vdev_param_use_btwt_id0,
+		  VDEV_PARAM_USE_BTWT_ID0),
 
 };
 #endif
