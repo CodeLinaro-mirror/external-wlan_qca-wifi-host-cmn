@@ -100,6 +100,8 @@ struct twt_psoc_priv_obj {
  * @peer_macaddr: Peer mac address
  * @is_ps_disabled: Whether power save is disabled or not
  * @next_action: next action of TWT worker queue
+ * @allow_btwt_id0: allow broadcast TWT ID 0
+ * @twt_concurrency_enable: TWT concurrency enable or not
  */
 struct twt_vdev_priv_obj {
 	bool twt_wait_for_notify;
@@ -107,6 +109,8 @@ struct twt_vdev_priv_obj {
 	struct qdf_mac_addr peer_macaddr;
 	bool is_ps_disabled;
 	enum HOST_TWT_NEXT_WORK_ACTION next_action;
+	bool allow_btwt_id0;
+	bool twt_concurrency_enable;
 };
 
 /**
