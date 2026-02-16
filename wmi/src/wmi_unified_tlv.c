@@ -25624,6 +25624,8 @@ static void populate_tlv_events_id(WMI_EVT_ID *event_ids)
 #if defined(FEATURE_WLAN_SUPPORT_NAN_STANDARD_MODE) && defined(WLAN_FEATURE_NAN)
 	event_ids[wmi_nan_local_schedule_cnf_event_id] =
 			WMI_NAN_LOCAL_SCHEDULE_CNF_EVENTID;
+	event_ids[wmi_nan_peer_schedule_cnf_event_id] =
+			WMI_NAN_PEER_SCHEDULE_CNF_EVENTID;
 #endif
 }
 
