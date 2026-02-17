@@ -5917,6 +5917,7 @@ typedef enum {
 #if defined(FEATURE_WLAN_SUPPORT_NAN_STANDARD_MODE) && defined(WLAN_FEATURE_NAN)
 	wmi_nan_local_schedule_cnf_event_id,
 	wmi_nan_peer_schedule_cnf_event_id,
+	wmi_nan_peer_params_cnf_event_id,
 #endif
 	wmi_events_max,
 } wmi_conv_event_id;
@@ -11122,8 +11123,40 @@ struct wmi_host_mu_on_off_params {
  * @ap_phymode: Current Operating AP's phymode
  */
 struct wmi_sta_vdev_report_ap_oper_bw_params {
-	uint8_t vdev_id;
-	enum wlan_phymode ap_phymode;
+        uint8_t vdev_id;
+        enum wlan_phymode ap_phymode;
+};
+
+/**
+ * struct wmi_nan_peer_params_req - NAN peer parameters request
+ * @vdev_id: Virtual device ID used for NAN operations (either NMI or NDI VDEV)
+ * @peer_nmi_addr: Peer NMI MAC address
+ * @peer_ndi_addr: Peer NDI MAC address
+ * @peer_flags: Peer station flags (WMI_NAN_PEER_PARAMS_FLAGS from fw API)
+ * @peer_caps_ie_len: Length of capability IEs data
+ * @peer_caps_ie_data: HT/VHT/HE/EHT capability IEs data
+ */
+struct wmi_nan_peer_params_req {
+	uint32_t vdev_id;
+	struct qdf_mac_addr peer_nmi_addr;
+	struct qdf_mac_addr peer_ndi_addr;
+	uint32_t peer_flags;
+	uint32_t peer_caps_ie_len;
+	uint8_t *peer_caps_ie_data;
+};
+
+/**
+ * struct wmi_nan_peer_params_rsp - NAN peer parameters response
+ * @vdev_id: Virtual device ID used for NDP operations (either NMI or NDI VDEV)
+ * @peer_nmi_addr: Peer NMI MAC address
+ * @peer_ndi_addr: Peer NDI MAC address
+ * @status: Status of the peer params operation (0 = success)
+ */
+struct wmi_nan_peer_params_rsp {
+	uint32_t vdev_id;
+	struct qdf_mac_addr peer_nmi_addr;
+	struct qdf_mac_addr peer_ndi_addr;
+	uint32_t status;
 };
 
 /**
