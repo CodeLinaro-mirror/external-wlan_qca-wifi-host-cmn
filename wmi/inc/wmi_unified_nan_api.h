@@ -394,6 +394,6 @@ wmi_unified_nan_peer_params_cmd_send(wmi_unified_t wmi_handle,
  */
 QDF_STATUS
 wmi_extract_nan_peer_params_cnf(wmi_unified_t wmi_handle, uint8_t *data,
-				struct wmi_nan_peer_params_rsp *rsp);
+				struct nan_peer_params_rsp *rsp);
 #endif /* FEATURE_WLAN_SUPPORT_NAN_STANDARD_MODE */
 #endif /* _WMI_UNIFIED_NAN_API_H_ */

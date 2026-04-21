@@ -1246,7 +1246,7 @@ QDF_STATUS (*send_nan_peer_params_cmd)(wmi_unified_t wmi_handle,
 
 QDF_STATUS (*extract_nan_peer_params_cnf)(wmi_unified_t wmi_handle,
 					  uint8_t *data,
-					  struct wmi_nan_peer_params_rsp *rsp);
+					  struct nan_peer_params_rsp *rsp);
 #endif
 #endif
 
@@ -2667,12 +2667,6 @@ QDF_STATUS (*extract_nan_next_dw_info)(wmi_unified_t wmi_handle, uint8_t *data,
 				       struct nan_next_dw_info_event *evt);
 QDF_STATUS (*extract_nan_cluster_event)(wmi_unified_t wmi_handle, uint8_t *data,
 					struct nan_cluster_event *evt);
-QDF_STATUS (*send_nan_local_schedule_cmd)(wmi_unified_t wmi_handle,
-					  struct nan_local_sched_params *req);
-
-QDF_STATUS (*extract_nan_local_schedule_cnf)(wmi_unified_t wmi_handle,
-					     uint8_t *data,
-					     struct nan_local_sched_rsp *rsp);
 #endif
 #endif /* WLAN_FEATURE_NAN */
 

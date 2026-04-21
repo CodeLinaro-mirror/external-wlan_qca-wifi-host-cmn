@@ -55,20 +55,6 @@ QDF_STATUS wmi_unified_nan_stop_req_cmd(wmi_unified_t wmi_handle,
 	return QDF_STATUS_E_FAILURE;
 }
 
-QDF_STATUS wmi_extract_nan_enable_rsp_event(
-				wmi_unified_t wmi_handle,
-				void *evt_buf,
-				struct nan_enable_rsp_params *evt_params)
-{
-	if (wmi_handle->ops->extract_nan_enable_rsp_event)
-		return wmi_handle->ops->extract_nan_enable_rsp_event(
-								wmi_handle,
-								evt_buf,
-								evt_params);
-
-	return QDF_STATUS_E_FAILURE;
-}
-
 QDF_STATUS wmi_unified_nan_start_req(wmi_unified_t wmi_handle,
 				     struct nan_enable_req *nan_req)
 {
@@ -366,7 +352,7 @@ wmi_unified_nan_peer_params_cmd_send(wmi_unified_t wmi_handle,
 
 QDF_STATUS
 wmi_extract_nan_peer_params_cnf(wmi_unified_t wmi_handle, uint8_t *data,
-				struct wmi_nan_peer_params_rsp *rsp)
+				struct nan_peer_params_rsp *rsp)
 {
 	if (wmi_handle->ops->extract_nan_peer_params_cnf)
 		return wmi_handle->ops->extract_nan_peer_params_cnf(wmi_handle,

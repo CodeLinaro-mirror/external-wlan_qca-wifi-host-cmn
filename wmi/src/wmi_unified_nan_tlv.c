@@ -1865,7 +1865,7 @@ static QDF_STATUS nan_local_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 				wmi_nan_local_schedule_cmd_fixed_param));
 
 	cmd->vdev_id = vdev_id;
-	cmd->num_channels = req->num_channels;
+//	cmd->num_channels = req->num_channels;
 	cmd->schedule_chan_bitmap_len = NAN_MAX_SCHEDULE_SLOTS;
 
 	tlv_ptr += sizeof(*cmd);
@@ -1930,7 +1930,7 @@ static QDF_STATUS extract_nan_local_schedule_cnf_tlv(wmi_unified_t wmi_handle,
 
 	rsp->vdev_id = fixed_params->vdev_id;
 	rsp->status = fixed_params->status;
-	rsp->reason = fixed_params->reason;
+//	rsp->reason = fixed_params->reason;
 
 	wmi_debug("WMI_NAN_LOCAL_SCHEDULE_CNF_EVENTID: vdev_id=%d, status=%d, reason=%d",
 		 fixed_params->vdev_id, rsp->status, rsp->reason);
@@ -2000,7 +2000,6 @@ static QDF_STATUS nan_peer_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 			       WMITLV_GET_STRUCT_TLVLEN(wmi_nan_channel));
 		ch_tlv[i].chan_freq = req->nan_channels[i].freq;
 		ch_tlv[i].chan_width = req->nan_channels[i].ch_width;
-		ch_tlv[i].rx_nss = req->nan_channels[i].nss;
 		ch_tlv[i].rx_nss = req->nan_channels[i].rx_nss;
 
 		qdf_mem_copy(ch_tlv[i].chan_entry_fields, req->nan_channels[i].channel_entry, 6);
@@ -2132,7 +2131,7 @@ static QDF_STATUS nan_peer_params_cmd_tlv(wmi_unified_t wmi_handle,
 
 static QDF_STATUS extract_nan_peer_params_cnf_tlv(wmi_unified_t wmi_handle,
 						  uint8_t *data,
-						  struct wmi_nan_peer_params_rsp *rsp)
+						  struct nan_peer_params_rsp *rsp)
 {
 	WMI_NAN_PEER_PARAMS_CNF_EVENTID_param_tlvs *event;
 	wmi_nan_peer_params_cnf_event_fixed_param *fixed_params;
@@ -2221,6 +2220,7 @@ static inline void wmi_nan_standard_mode_event_ops(struct wmi_ops *ops)
 }
 #endif
 
+
 void wmi_nan_attach_tlv(wmi_unified_t wmi_handle)
 {
 	struct wmi_ops *ops = wmi_handle->ops;
@@ -2245,6 +2245,5 @@ void wmi_nan_attach_tlv(wmi_unified_t wmi_handle)
 	ops->extract_ndp_host_event = extract_ndp_host_event_tlv;
 	wmi_nan_attach_dw_info_tlv(wmi_handle);
 	wmi_nan_attach_cluster_info_tlv(wmi_handle);
-	wmi_nan_attach_local_schedule_ops_tlv(ops);
 	wmi_nan_attach_schedule_ops_tlv(ops);
 }
