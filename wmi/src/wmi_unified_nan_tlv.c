@@ -577,6 +577,8 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 	cmd->vdev_id = vdev_id;
 	cmd->nan_conf_change_bitmap = nan_req->param_bit_map;
 
+	cmd->nan_availability_attributes_len = nan_req->extra_nan_attrs_len;
+
 	buf_ptr += sizeof(wmi_nan_config_cmd_fixed_param);
 
 	WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_STRUC,
@@ -600,6 +602,12 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 	buf_ptr += WMI_TLV_HDR_SIZE;
 
 	wmi_nan_populate_band_cfg(&buf_ptr, &nan_req->nan_conf);
+
+	WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_BYTE,
+		       roundup(cmd->nan_availability_attributes_len, sizeof(uint32_t)));
+	buf_ptr += WMI_TLV_HDR_SIZE;
+	qdf_mem_copy(buf_ptr, nan_req->extra_nan_attrs, cmd->nan_availability_attributes_len);
+	buf_ptr += cmd->nan_availability_attributes_len;
 
 	wmi_mtrace(WMI_NAN_CONFIG_CMDID, NO_SESSION, 0);
 	ret = wmi_unified_cmd_send(wmi_handle, buf, len,
