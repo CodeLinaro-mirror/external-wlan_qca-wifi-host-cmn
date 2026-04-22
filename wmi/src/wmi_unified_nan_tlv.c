@@ -1823,7 +1823,7 @@ extract_nan_next_dw_info_event_tlv(wmi_unified_t wmi_handle,
 	event->vdev_id = fixed_param->vdev_id;
 	event->channel_freq = fixed_param->dw_chan_freq;
 
-	wmi_err("NAN Next DW Info: vdev_id=%u, freq=%u",
+	wmi_debug("NAN Next DW Info: vdev_id=%u, freq=%u",
 		event->vdev_id, event->channel_freq);
 
 	return QDF_STATUS_SUCCESS;
