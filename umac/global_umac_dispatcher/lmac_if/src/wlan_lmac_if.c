@@ -112,13 +112,20 @@ qdf_export_symbol(wlan_lmac_if_umac_tx_ops_register);
 
 /* Function pointer to call legacy crypto rxpn registration in OL */
 QDF_STATUS (*wlan_lmac_if_umac_crypto_rxpn_ops_register)
-				(struct wlan_lmac_if_rx_ops *rx_ops);
+                                (struct wlan_lmac_if_rx_ops *rx_ops);
 qdf_export_symbol(wlan_lmac_if_umac_crypto_rxpn_ops_register);
+
+/* Function pointer for upper layer (HDD) MLME rx_ops registration */
+QDF_STATUS (*wlan_lmac_if_umac_mlme_rx_ops_register)
+                                (struct wlan_lmac_if_rx_ops *rx_ops);
+qdf_export_symbol(wlan_lmac_if_umac_mlme_rx_ops_register);
 
 static void
 tgt_vdev_mgr_rx_ops_register(struct wlan_lmac_if_rx_ops *rx_ops)
 {
-	tgt_vdev_mgr_register_rx_ops(rx_ops);
+        tgt_vdev_mgr_register_rx_ops(rx_ops);
+        if (wlan_lmac_if_umac_mlme_rx_ops_register)
+                wlan_lmac_if_umac_mlme_rx_ops_register(rx_ops);
 }
 
 #ifdef QCA_SUPPORT_CP_STATS
@@ -1235,3 +1242,11 @@ QDF_STATUS wlan_lmac_if_set_umac_crypto_rxpn_ops_registration_cb(
 	return QDF_STATUS_SUCCESS;
 }
 qdf_export_symbol(wlan_lmac_if_set_umac_crypto_rxpn_ops_registration_cb);
+
+QDF_STATUS wlan_lmac_if_set_umac_mlme_rx_ops_registration_cb(
+		QDF_STATUS (*handler)(struct wlan_lmac_if_rx_ops *))
+{
+	wlan_lmac_if_umac_mlme_rx_ops_register = handler;
+	return QDF_STATUS_SUCCESS;
+}
+qdf_export_symbol(wlan_lmac_if_set_umac_mlme_rx_ops_registration_cb);

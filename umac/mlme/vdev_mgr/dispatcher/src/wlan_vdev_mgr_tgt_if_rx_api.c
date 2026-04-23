@@ -397,25 +397,46 @@ static void tgt_vdev_mgr_set_max_channel_switch_time(
 
 static QDF_STATUS
 tgt_vdev_mgr_csa_received_handler(struct wlan_objmgr_psoc *psoc,
-				  uint8_t vdev_id,
-				  struct csa_offload_params *csa_event)
+                                  uint8_t vdev_id,
+                                  struct csa_offload_params *csa_event)
 {
-	if (!psoc) {
-		mlme_err("PSOC is NULL");
-		return QDF_STATUS_E_INVAL;
-	}
-	if (!csa_event) {
-		mlme_err("CSA IE Received Event is NULL");
-		return QDF_STATUS_E_INVAL;
-	}
+        struct wlan_objmgr_vdev *vdev;
+        struct wlan_lmac_if_mlme_rx_ops *rx_ops;
+        enum QDF_OPMODE opmode;
 
-	/* If received CSA is with no-TX mode, then only move SAP / GO */
-	if (!csa_event->switch_mode) {
-		mlme_err("CSA IE Received without no-Tx mode, ignoring 1st SAP / GO movement");
-		return QDF_STATUS_E_INVAL;
-	}
+        if (!psoc) {
+                mlme_err("PSOC is NULL");
+                return QDF_STATUS_E_INVAL;
+        }
+        if (!csa_event) {
+                mlme_err("CSA IE Received Event is NULL");
+                return QDF_STATUS_E_INVAL;
+        }
 
-	return policy_mgr_sta_sap_dfs_scc_conc_check(psoc, vdev_id, csa_event);
+        vdev = wlan_objmgr_get_vdev_by_id_from_psoc(psoc, vdev_id,
+                                                     WLAN_VDEV_TARGET_IF_ID);
+        if (vdev) {
+                opmode = wlan_vdev_mlme_get_opmode(vdev);
+                if (opmode == QDF_STA_MODE) {
+                        rx_ops = target_if_vdev_mgr_get_rx_ops(psoc);
+                        if (rx_ops && rx_ops->vdev_mgr_sta_csa_received)
+                                rx_ops->vdev_mgr_sta_csa_received(psoc,
+                                                                   vdev_id,
+                                                                   csa_event);
+                        wlan_objmgr_vdev_release_ref(vdev,
+                                                     WLAN_VDEV_TARGET_IF_ID);
+                        return QDF_STATUS_SUCCESS;
+                }
+                wlan_objmgr_vdev_release_ref(vdev, WLAN_VDEV_TARGET_IF_ID);
+        }
+
+        /* If received CSA is with no-TX mode, then only move SAP / GO */
+        if (!csa_event->switch_mode) {
+                mlme_err("CSA IE Received without no-Tx mode, ignoring 1st SAP / GO movement");
+                return QDF_STATUS_E_INVAL;
+        }
+
+        return policy_mgr_sta_sap_dfs_scc_conc_check(psoc, vdev_id, csa_event);
 }
 
 #ifdef WLAN_FEATURE_11BE_MLO

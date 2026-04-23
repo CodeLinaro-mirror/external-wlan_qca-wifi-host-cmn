@@ -3003,6 +3003,7 @@ struct wlan_bss_op_res;
  * @vdev_mgr_quiet_offload: handle quiet status for given link mac addr or
  * mld addr and link id.
  * @vdev_mgr_csa_received: function to handle csa ie received event
+ * @vdev_mgr_sta_csa_received: function to notify STA of csa ie received event
  * @vdev_mgr_unified_disconnect_rsp: function to handle unified disconnect rsp
  * @vdev_mgr_unified_connect_response: Function to handle unified connect resp
  * @vdev_mgr_oper_res_change_event: Function to deliver extracted VDEV operating
@@ -3049,11 +3050,14 @@ struct wlan_lmac_if_mlme_rx_ops {
 			struct wlan_objmgr_psoc *psoc,
 			struct vdev_sta_quiet_event *quiet_event);
 #endif
-	QDF_STATUS (*vdev_mgr_csa_received)(struct wlan_objmgr_psoc *psoc,
-					    uint8_t vdev_id,
-					    struct csa_offload_params *csa_event);
+        QDF_STATUS (*vdev_mgr_csa_received)(struct wlan_objmgr_psoc *psoc,
+                                            uint8_t vdev_id,
+                                            struct csa_offload_params *csa_event);
+        QDF_STATUS (*vdev_mgr_sta_csa_received)(struct wlan_objmgr_psoc *psoc,
+                                                uint8_t vdev_id,
+                                                struct csa_offload_params *csa_event);
 
-	QDF_STATUS (*vdev_mgr_unified_disconnect_rsp)(struct wlan_objmgr_psoc *psoc,
+        QDF_STATUS (*vdev_mgr_unified_disconnect_rsp)(struct wlan_objmgr_psoc *psoc,
 						      struct vdev_unified_disconnect_response *rsp);
 
 	QDF_STATUS (*vdev_mgr_unified_connect_response)(

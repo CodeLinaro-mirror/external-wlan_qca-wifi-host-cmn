@@ -60,7 +60,19 @@ QDF_STATUS wlan_lmac_if_set_umac_txops_registration_cb
  * Return: QDF_STATUS_SUCCESS - in case of success
  */
 QDF_STATUS wlan_lmac_if_set_umac_crypto_rxpn_ops_registration_cb
-		(QDF_STATUS (*handler)(struct wlan_lmac_if_rx_ops *));
+                (QDF_STATUS (*handler)(struct wlan_lmac_if_rx_ops *));
+
+/**
+ * wlan_lmac_if_set_umac_mlme_rx_ops_registration_cb() - register MLME rx ops
+ * @handler: function pointer to the MLME rx ops registration callback
+ *
+ * API for upper layer (HDD) to register additional MLME rx ops such as
+ * the STA CSA received handler.
+ *
+ * Return: QDF_STATUS_SUCCESS - in case of success
+ */
+QDF_STATUS wlan_lmac_if_set_umac_mlme_rx_ops_registration_cb
+                (QDF_STATUS (*handler)(struct wlan_lmac_if_rx_ops *));
 
 /**
  * wlan_lmac_if_get_mgmt_txrx_rx_ops() - retrieve the mgmt rx_ops
