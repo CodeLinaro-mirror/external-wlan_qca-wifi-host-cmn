@@ -1155,6 +1155,21 @@ wlan_crypto_get_pmksa(struct wlan_objmgr_vdev *vdev,
 		      struct qdf_mac_addr *bssid);
 
 /**
+ * wlan_crypto_get_pmksa_by_pmkid() - Get PMKSA entry by PMKID only
+ * @vdev: vdev
+ * @pmkid: PMKID to search for
+ *
+ * This function searches for a PMKSA entry by PMKID only, without
+ * requiring a BSSID match. This is useful for scenarios where the
+ * peer MAC address may differ from the cached BSSID (e.g., NAN IDP).
+ *
+ * Return: wlan_crypto_pmksa when match found else NULL.
+ */
+struct wlan_crypto_pmksa *
+wlan_crypto_get_pmksa_by_pmkid(struct wlan_objmgr_vdev *vdev,
+				const uint8_t *pmkid);
+
+/**
  * wlan_crypto_get_fils_pmksa() - Get the PMKSA for FILS
  * SSID, if the SSID and cache id matches
  * @vdev:     Pointer with VDEV object

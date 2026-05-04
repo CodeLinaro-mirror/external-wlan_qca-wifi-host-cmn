@@ -700,6 +700,42 @@ wlan_crypto_get_pmksa(struct wlan_objmgr_vdev *vdev, struct qdf_mac_addr *bssid)
 }
 
 struct wlan_crypto_pmksa *
+wlan_crypto_get_pmksa_by_pmkid(struct wlan_objmgr_vdev *vdev,
+				const uint8_t *pmkid)
+{
+	struct wlan_crypto_comp_priv *crypto_priv;
+	struct wlan_crypto_params *crypto_params;
+	uint8_t i;
+
+	if (!pmkid) {
+		crypto_err("pmkid is NULL");
+		return NULL;
+	}
+
+	crypto_priv = (struct wlan_crypto_comp_priv *)
+					wlan_get_vdev_crypto_obj(vdev);
+
+	if (!crypto_priv) {
+		crypto_err("crypto_priv NULL");
+		return NULL;
+	}
+
+	crypto_params = &crypto_priv->crypto_params;
+
+	for (i = 0; i < WLAN_CRYPTO_MAX_PMKID; i++) {
+		if (!crypto_params->pmksa[i])
+			continue;
+		if (!qdf_mem_cmp(pmkid, crypto_params->pmksa[i]->pmkid,
+				 PMKID_LEN)) {
+			crypto_debug("PMKSA: PMKID-only match at index %d", i);
+			return crypto_params->pmksa[i];
+		}
+	}
+
+	return NULL;
+}
+
+struct wlan_crypto_pmksa *
 wlan_crypto_get_fils_pmksa(struct wlan_objmgr_vdev *vdev,
 			   uint8_t *cache_id, uint8_t *ssid,
 			   uint8_t ssid_len)
