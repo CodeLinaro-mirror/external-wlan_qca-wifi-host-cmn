@@ -2652,6 +2652,8 @@ QDF_STATUS (*extract_nan_msg)(uint8_t *data,
 			      struct nan_dump_msg *msg);
 QDF_STATUS (*extract_ndp_confirm)(wmi_unified_t wmi_handle,
 		uint8_t *data, struct nan_datapath_confirm_event *ev);
+QDF_STATUS (*extract_ndp_channel_info)(wmi_unified_t wmi_handle,
+		uint8_t *data, struct nan_ndp_channel_info_event *ev);
 QDF_STATUS (*extract_ndp_responder_rsp)(wmi_unified_t wmi_handle,
 		uint8_t *data, struct nan_datapath_responder_rsp *rsp);
 QDF_STATUS (*extract_ndp_end_rsp)(wmi_unified_t wmi_handle,

@@ -293,6 +293,18 @@ QDF_STATUS wmi_extract_nan_enable_rsp_event(
 #endif
 
 /**
+ * wmi_extract_ndp_channel_info - api to extract ndp channel info from event buffer
+ * @wmi_handle: wmi handle
+ * @data: event buffer
+ * @ev: buffer to populate
+ *
+ * Return: status of operation
+ */
+QDF_STATUS wmi_extract_ndp_channel_info(wmi_unified_t wmi_handle,
+					uint8_t *data,
+					struct nan_ndp_channel_info_event *ev);
+
+/**
  * wmi_extract_ndp_host_event - api to extract ndp event from event buffer
  * @wmi_handle: wmi handle
  * @data: event buffer

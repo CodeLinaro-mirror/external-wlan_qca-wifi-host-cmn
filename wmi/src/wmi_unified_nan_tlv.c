@@ -1694,6 +1694,88 @@ static QDF_STATUS extract_ndp_sch_update_tlv(wmi_unified_t wmi_handle,
 	return QDF_STATUS_SUCCESS;
 }
 
+static QDF_STATUS extract_ndp_channel_info_tlv(wmi_unified_t wmi_handle,
+		uint8_t *data, struct nan_ndp_channel_info_event *ev)
+{
+	uint8_t i;
+	WMI_HOST_WLAN_PHY_MODE ch_mode;
+	WMI_NDP_CHANNEL_INFO_EVENTID_param_tlvs *event;
+	wmi_ndp_channel_info_event_fixed_param *fixed_params;
+	bool ndi_dbs = wmi_service_enabled(wmi_handle,
+					   wmi_service_ndi_dbs_support);
+
+	event = (WMI_NDP_CHANNEL_INFO_EVENTID_param_tlvs *)data;
+	if (!event) {
+		wmi_err("Invalid NDP channel info event buffer");
+		return QDF_STATUS_E_INVAL;
+	}
+
+	fixed_params = event->fixed_param;
+	if (!fixed_params) {
+		wmi_err("Invalid NDP channel info fixed params");
+		return QDF_STATUS_E_INVAL;
+	}
+
+	wmi_debug("WMI_NDP_CHANNEL_INFO_EVENTID received. vdev %d, num_ch: %d",
+		  fixed_params->vdev_id, fixed_params->num_ndp_channels);
+
+	if (fixed_params->num_ndp_channels > event->num_channel_list ||
+	    fixed_params->num_ndp_channels > event->num_nss_list) {
+		wmi_err("NDP Ch count %d greater than Ch list TLV len(%d) or NSS list TLV len(%d)",
+			fixed_params->num_ndp_channels,
+			event->num_channel_list,
+			event->num_nss_list);
+		return QDF_STATUS_E_INVAL;
+	}
+
+	if (ndi_dbs &&
+	    fixed_params->num_ndp_channels > event->num_channel_info) {
+		wmi_err("NDP Ch count %d greater than Ch info TLV len(%d)",
+			fixed_params->num_ndp_channels,
+			event->num_channel_info);
+		return QDF_STATUS_E_INVAL;
+	}
+
+	ev->vdev =
+		wlan_objmgr_get_vdev_by_id_from_psoc(wmi_handle->soc->wmi_psoc,
+						     fixed_params->vdev_id,
+						     WLAN_NAN_ID);
+	if (!ev->vdev) {
+		wmi_err("vdev is null");
+		return QDF_STATUS_E_INVAL;
+	}
+
+	WMI_MAC_ADDR_TO_CHAR_ARRAY(&fixed_params->peer_ndi_macaddr,
+				   ev->peer_ndi_mac_addr.bytes);
+
+	ev->num_channels = fixed_params->num_ndp_channels;
+	if (ev->num_channels > NAN_CH_INFO_MAX_CHANNELS) {
+		wmi_err("too many channels");
+		ev->num_channels = NAN_CH_INFO_MAX_CHANNELS;
+	}
+
+	for (i = 0; i < ev->num_channels; i++) {
+		ev->ch[i].freq = event->channel_list[i].mhz;
+		ev->ch[i].nss = event->nss_list[i];
+		ch_mode = WMI_GET_CHANNEL_MODE(&event->channel_list[i]);
+		ev->ch[i].phymode = ch_mode;
+		ev->ch[i].ch_width = wmi_get_ch_width_from_phy_mode(wmi_handle,
+								     ch_mode);
+		if (ndi_dbs) {
+			ev->ch[i].mac_id = event->channel_info[i].mac_id;
+			wmi_debug("Freq: %d, ch_mode: %d, nss: %d mac_id: %d",
+				  ev->ch[i].freq, ev->ch[i].ch_width,
+				  ev->ch[i].nss, ev->ch[i].mac_id);
+		} else {
+			wmi_debug("Freq: %d, ch_mode: %d, nss: %d",
+				  ev->ch[i].freq, ev->ch[i].ch_width,
+				  ev->ch[i].nss);
+		}
+	}
+
+	return QDF_STATUS_SUCCESS;
+}
+
 #if defined(WLAN_FEATURE_NAN) && defined(FEATURE_WLAN_SUPPORT_NAN_STANDARD_MODE)
 /**
  * extract_nan_join_cluster_event_tlv() - Extract NAN cluster event (TLV format)
@@ -2302,6 +2384,7 @@ void wmi_nan_attach_tlv(wmi_unified_t wmi_handle)
 	ops->extract_ndp_end_rsp = extract_ndp_end_rsp_tlv;
 	ops->extract_ndp_end_ind = extract_ndp_end_ind_tlv;
 	ops->extract_ndp_sch_update = extract_ndp_sch_update_tlv;
+	ops->extract_ndp_channel_info = extract_ndp_channel_info_tlv;
 	ops->extract_ndp_host_event = extract_ndp_host_event_tlv;
 	wmi_nan_attach_dw_info_tlv(wmi_handle);
 	wmi_nan_attach_cluster_info_tlv(wmi_handle);

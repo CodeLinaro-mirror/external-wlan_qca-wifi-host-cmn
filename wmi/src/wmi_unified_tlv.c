@@ -25333,6 +25333,7 @@ static void populate_tlv_events_id(WMI_EVT_ID *event_ids)
 	event_ids[wmi_ndl_schedule_update_event_id] =
 					WMI_NDL_SCHEDULE_UPDATE_EVENTID;
 	event_ids[wmi_ndp_event_id] = WMI_NDP_EVENTID;
+	event_ids[wmi_ndp_channel_info_event_id] = WMI_NDP_CHANNEL_INFO_EVENTID;
 
 	event_ids[wmi_oem_response_event_id] = WMI_OEM_RESPONSE_EVENTID;
 	event_ids[wmi_peer_stats_info_event_id] = WMI_PEER_STATS_INFO_EVENTID;
