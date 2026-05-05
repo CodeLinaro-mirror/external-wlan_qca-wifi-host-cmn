@@ -514,6 +514,7 @@ static QDF_STATUS send_nan_start_req_cmd_tlv(wmi_unified_t wmi_handle,
 	else
 		ctrl_cfg->cluster_id = 0;
 	ctrl_cfg->supp_disc_bands = nan_req->nan_conf.bands & 0x3;
+	ctrl_cfg->warmup_timer_value = nan_req->warmup_timer_value;
 	buf_ptr += sizeof(wmi_nan_ctrl_config_param);
 
 	WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_STRUC,
