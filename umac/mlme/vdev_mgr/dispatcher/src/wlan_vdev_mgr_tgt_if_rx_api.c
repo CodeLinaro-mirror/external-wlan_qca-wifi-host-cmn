@@ -37,6 +37,7 @@
 #include "wlan_policy_mgr_api.h"
 #include <target_if_psoc_timer_tx_ops.h>
 #include <target_if_psoc_wake_lock.h>
+#include <target_if_vdev_mgr_rx_ops.h>
 
 void
 tgt_vdev_mgr_reset_response_timer_info(struct wlan_objmgr_psoc *psoc)

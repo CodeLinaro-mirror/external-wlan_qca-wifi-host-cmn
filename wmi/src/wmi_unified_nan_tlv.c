@@ -1885,6 +1885,7 @@ static QDF_STATUS nan_local_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 		     NAN_MAX_SCHEDULE_SLOTS);
 	tlv_ptr += schedule_len;
 
+	wmi_debug("channels_len %d schedule_len %d", channels_len, schedule_len);
 	/* Pack channel list */
 	WMITLV_SET_HDR(tlv_ptr, WMITLV_TAG_ARRAY_STRUC, channels_len);
 	tlv_ptr += WMI_TLV_HDR_SIZE;
@@ -1892,12 +1893,15 @@ static QDF_STATUS nan_local_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 	ch_tlv = (wmi_nan_channel *)tlv_ptr;
 	for (i = 0; i < req->num_channels; i++) {
 		WMITLV_SET_HDR(&ch_tlv[i], WMITLV_TAG_STRUC_wmi_channel,
-			       WMITLV_GET_STRUCT_TLVLEN(wmi_channel));
+			       WMITLV_GET_STRUCT_TLVLEN(wmi_nan_channel));
+		
 		ch_tlv[i].chan_freq = req->ch[i].freq;
 		ch_tlv[i].center_freq1 = req->ch[i].center_freq1;
 		ch_tlv[i].center_freq2 = req->ch[i].center_freq2;
 		ch_tlv[i].chan_width = req->ch[i].ch_width;
 		ch_tlv[i].rx_nss = req->ch[i].rx_nss;
+
+		qdf_mem_copy(ch_tlv[i].chan_entry_fields, req->ch[i].channel_entry, 6);
 
 		wmi_debug("Channel[%d]: freq=%d, ch_width=%d, cf1=%d, cf2=%di rx_nss %d",
 			 i, ch_tlv[i].chan_freq, ch_tlv[i].chan_width,

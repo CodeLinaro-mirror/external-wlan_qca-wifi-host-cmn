@@ -1880,6 +1880,8 @@ QDF_STATUS wlan_mgmt_txrx_rx_frame_handler(
 		frm_type = MGMT_CTRL_FRAME;
 	}
 
+	 mgmt_txrx_err("__DEBUG__: mgmt subtype %d", mgmt_subtype);
+
 	if (mgmt_type == IEEE80211_FC0_TYPE_MGT &&
 	    !(mgmt_subtype == MGMT_SUBTYPE_BEACON ||
 	      mgmt_subtype == MGMT_SUBTYPE_PROBE_RESP ||
