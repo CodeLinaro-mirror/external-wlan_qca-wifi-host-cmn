@@ -4239,7 +4239,9 @@ uint32_t wmi_uhr_peer_assoc_params_len(struct peer_assoc_params *param)
 static void wmi_populate_service_nan_standard_mode(uint32_t *wmi_service)
 {
 	wmi_service[wmi_service_nan_standard_mode_support] =
-					WMI_SERVICE_NAN_STANDARD_MODE_SUPPORT;
+				WMI_SERVICE_NAN_STANDARD_MODE_SUPPORT;
+	wmi_service[wmi_service_nan_ap_assisted_dfs_operation_support] =
+			WMI_SERVICE_NAN_AP_ASSISTED_DFS_OPERATION_SUPPORT;
 }
 #else
 static inline void wmi_populate_service_nan_standard_mode(uint32_t *wmi_service)
