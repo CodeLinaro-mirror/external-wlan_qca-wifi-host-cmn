@@ -473,7 +473,6 @@ static QDF_STATUS send_nan_start_req_cmd_tlv(wmi_unified_t wmi_handle,
 	QDF_STATUS ret;
 	uint8_t *buf_ptr;
 	wmi_nan_ctrl_config_param *ctrl_cfg;
-	wmi_nan_disc_band_config_param *band_cfg;
 	uint32_t vdev_id;
 	uint32_t band_len = 0;
 
@@ -515,6 +514,8 @@ static QDF_STATUS send_nan_start_req_cmd_tlv(wmi_unified_t wmi_handle,
 		ctrl_cfg->cluster_id = 0;
 	ctrl_cfg->supp_disc_bands = nan_req->nan_conf.bands & 0x3;
 	ctrl_cfg->warmup_timer_value = nan_req->warmup_timer_value;
+	wmi_debug("warmup_timer_value value is %u in WMI_NAN_ENABLE_CMDID", ctrl_cfg->warmup_timer_value);
+
 	buf_ptr += sizeof(wmi_nan_ctrl_config_param);
 
 	WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_STRUC,
@@ -551,23 +552,29 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 	QDF_STATUS ret;
 	uint8_t *buf_ptr;
 	wmi_nan_ctrl_config_param *ctrl_cfg;
-	wmi_nan_disc_band_config_param *band_cfg;
 	uint32_t vdev_id;
 	uint32_t band_len = 0;
+
+	wmi_err("__DEBUG__");
 
 	vdev_id = nan_req->vdev_id;
 	for (i = 0; i < NUM_NL80211_BANDS; i++) {
 		if (nan_req->nan_conf.bands & (1 << i))
 			band_len++;
 	}
-	len = sizeof(wmi_nan_enable_cmd_fixed_param) +
+	len = sizeof(wmi_nan_config_cmd_fixed_param) +
 		sizeof(wmi_nan_ctrl_config_param) + WMI_TLV_HDR_SIZE +
 		WMI_TLV_HDR_SIZE +
 		(sizeof(wmi_nan_disc_band_config_param) * band_len);
 
+	if (nan_req->extra_nan_attrs_len)
+		len += WMI_TLV_HDR_SIZE + nan_req->extra_nan_attrs_len;
+
 	buf = wmi_buf_alloc(wmi_handle, len);
 	if (!buf)
 		return QDF_STATUS_E_NOMEM;
+
+	wmi_err("__DEBUG__1");
 
 	buf_ptr = (uint8_t *)wmi_buf_data(buf);
 	cmd = (wmi_nan_config_cmd_fixed_param *)buf_ptr;
@@ -579,6 +586,8 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 	cmd->nan_conf_change_bitmap = nan_req->param_bit_map;
 
 	cmd->nan_availability_attributes_len = nan_req->extra_nan_attrs_len;
+
+	wmi_err("__DEBUG__ : cmd->nan_availability_attributes_len %d", cmd->nan_availability_attributes_len);
 
 	buf_ptr += sizeof(wmi_nan_config_cmd_fixed_param);
 
@@ -595,6 +604,8 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 				       nan_req->nan_conf.cluster_id[5];
 	else
 		ctrl_cfg->cluster_id = 0;
+
+	wmi_err("cluster id %d", ctrl_cfg->cluster_id);
 	ctrl_cfg->supp_disc_bands = nan_req->nan_conf.bands & 0x3;
 	buf_ptr += sizeof(wmi_nan_ctrl_config_param);
 
@@ -604,11 +615,14 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 
 	wmi_nan_populate_band_cfg(&buf_ptr, &nan_req->nan_conf);
 
-	WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_BYTE,
-		       roundup(cmd->nan_availability_attributes_len, sizeof(uint32_t)));
-	buf_ptr += WMI_TLV_HDR_SIZE;
-	qdf_mem_copy(buf_ptr, nan_req->extra_nan_attrs, cmd->nan_availability_attributes_len);
-	buf_ptr += cmd->nan_availability_attributes_len;
+	if (cmd->nan_availability_attributes_len) {
+		wmi_debug("NAN availablilty attribute");
+		WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_BYTE,
+		       	       roundup(cmd->nan_availability_attributes_len, sizeof(uint32_t)));
+		buf_ptr += WMI_TLV_HDR_SIZE;
+		qdf_mem_copy(buf_ptr, nan_req->extra_nan_attrs, cmd->nan_availability_attributes_len);
+		buf_ptr += cmd->nan_availability_attributes_len;
+	}
 
 	wmi_mtrace(WMI_NAN_CONFIG_CMDID, NO_SESSION, 0);
 	ret = wmi_unified_cmd_send(wmi_handle, buf, len,
@@ -2233,6 +2247,9 @@ static QDF_STATUS extract_nan_peer_params_cnf_tlv(wmi_unified_t wmi_handle,
 
 	event = (WMI_NAN_PEER_PARAMS_CNF_EVENTID_param_tlvs *)data;
 	fixed_params = event->fixed_param;
+
+
+	wmi_err("__DEBUG__");
 
 	if (!fixed_params) {
 		wmi_err("fixed_params is null");
