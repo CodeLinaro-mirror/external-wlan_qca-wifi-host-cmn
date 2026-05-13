@@ -420,6 +420,19 @@ wmi_nan_populate_band_cfg(uint8_t **buf_ptr, struct nan_conf *nan_conf)
 					band_cfg->scan_params_word,
 					nan_conf->scan_period);
 
+                       wmi_debug("WMI_NAN_ENABLE_CMDID band_cfg: band=%u bands_mask=0x%x "
+                                  "chan_freq=%u rssi_close_val=%d rssi_middle_val=%d "
+                                  "awake_dw_intval=%u dwell_ms=0x%x scan_params_word=0x%x "
+                                  "disable_scan=%u",
+                                  i, nan_conf->bands,
+                                  band_cfg->chan_freq,
+                                  band_cfg->rssi_close_val,
+                                  band_cfg->rssi_middle_val,
+                                  band_cfg->awake_dw_intval,
+                                  band_cfg->dwell_ms,
+                                  band_cfg->scan_params_word,
+                                  nan_conf->band_cfgs[i].disable_scan);
+
 			*buf_ptr += sizeof(*band_cfg);
 		}
 	}
@@ -512,6 +525,9 @@ static QDF_STATUS send_nan_start_req_cmd_tlv(wmi_unified_t wmi_handle,
 				       nan_req->nan_conf.cluster_id[5];
 	else
 		ctrl_cfg->cluster_id = 0;
+
+	/* Ignoring cluster ID from kernel. Let firmware derive it for now */
+	ctrl_cfg->cluster_id = 0;
 	ctrl_cfg->supp_disc_bands = nan_req->nan_conf.bands & 0x3;
 	ctrl_cfg->warmup_timer_value = nan_req->warmup_timer_value;
 	wmi_debug("warmup_timer_value value is %u in WMI_NAN_ENABLE_CMDID", ctrl_cfg->warmup_timer_value);
@@ -1826,8 +1842,11 @@ extract_nan_join_cluster_event_tlv(uint8_t *evt_buf,
 	qdf_mem_copy(&cluster_event->cluster_id, &cluster_id,
 		     NAN_CLUSTER_MATCH_SIZE);
 
-	qdf_mem_copy(&cluster_event->cluster_id[NAN_CLUSTER_MATCH_SIZE],
-		     &fixed_param->nan_cluster_id, 2);
+	/* FW sent in big-endian order */
+	cluster_event->cluster_id[NAN_CLUSTER_MATCH_SIZE] =
+		(fixed_param->nan_cluster_id >> 8) & 0xFF;
+	cluster_event->cluster_id[NAN_CLUSTER_MATCH_SIZE + 1] =
+		fixed_param->nan_cluster_id & 0xFF;
 
 	wmi_debug("Extracted join cluster event: vdev_id=%d, event_type=%d",
 		  cluster_event->vdev_id, cluster_event->event_type);
@@ -1880,8 +1899,11 @@ static QDF_STATUS extract_nan_cluster_event_tlv(
 	qdf_mem_copy(&cluster_event->cluster_id, &cluster_id,
 		     NAN_CLUSTER_MATCH_SIZE);
 
-	qdf_mem_copy(&cluster_event->cluster_id[NAN_CLUSTER_MATCH_SIZE],
-		     &fixed_param->nan_cluster_id, 2);
+	/* FW sent in big-endian order */
+	cluster_event->cluster_id[NAN_CLUSTER_MATCH_SIZE] =
+		(fixed_param->nan_cluster_id >> 8) & 0xFF;
+	cluster_event->cluster_id[NAN_CLUSTER_MATCH_SIZE + 1] =
+		fixed_param->nan_cluster_id & 0xFF;
 
 	cluster_event->event_type = NAN_CLUSTER_EVENT_STARTED;
 
