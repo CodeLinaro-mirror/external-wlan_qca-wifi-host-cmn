@@ -570,6 +570,8 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 	wmi_nan_ctrl_config_param *ctrl_cfg;
 	uint32_t vdev_id;
 	uint32_t band_len = 0;
+	uint8_t nan_avail_attr_len = 0;
+	uint8_t tlv_len = 0;
 
 	wmi_err("__DEBUG__");
 
@@ -583,8 +585,11 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 		WMI_TLV_HDR_SIZE +
 		(sizeof(wmi_nan_disc_band_config_param) * band_len);
 
-	if (nan_req->extra_nan_attrs_len)
-		len += WMI_TLV_HDR_SIZE + nan_req->extra_nan_attrs_len;
+	if (nan_req->nan_conf.extra_nan_attrs_len) {
+		nan_avail_attr_len = roundup(nan_req->nan_conf.extra_nan_attrs_len, sizeof(uint32_t));
+		tlv_len =  nan_avail_attr_len + WMI_TLV_HDR_SIZE;
+		len += tlv_len;
+	}
 
 	buf = wmi_buf_alloc(wmi_handle, len);
 	if (!buf)
@@ -601,7 +606,7 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 	cmd->vdev_id = vdev_id;
 	cmd->nan_conf_change_bitmap = nan_req->param_bit_map;
 
-	cmd->nan_availability_attributes_len = nan_req->extra_nan_attrs_len;
+	cmd->nan_availability_attributes_len = nan_req->nan_conf.extra_nan_attrs_len;
 
 	wmi_err("__DEBUG__ : cmd->nan_availability_attributes_len %d", cmd->nan_availability_attributes_len);
 
@@ -633,11 +638,10 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 
 	if (cmd->nan_availability_attributes_len) {
 		wmi_debug("NAN availablilty attribute");
-		WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_BYTE,
-		       	       roundup(cmd->nan_availability_attributes_len, sizeof(uint32_t)));
+		WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_BYTE, nan_avail_attr_len);
 		buf_ptr += WMI_TLV_HDR_SIZE;
-		qdf_mem_copy(buf_ptr, nan_req->extra_nan_attrs, cmd->nan_availability_attributes_len);
-		buf_ptr += cmd->nan_availability_attributes_len;
+		qdf_mem_copy(buf_ptr, nan_req->nan_conf.extra_nan_attrs, cmd->nan_availability_attributes_len);
+		buf_ptr += nan_avail_attr_len;
 	}
 
 	wmi_mtrace(WMI_NAN_CONFIG_CMDID, NO_SESSION, 0);
