@@ -2134,6 +2134,8 @@ static QDF_STATUS nan_peer_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 		WMITLV_SET_HDR(&ch_tlv[i], WMITLV_TAG_STRUC_wmi_nan_channel,
 			       WMITLV_GET_STRUCT_TLVLEN(wmi_nan_channel));
 		ch_tlv[i].chan_freq = req->nan_channels[i].freq;
+		ch_tlv[i].center_freq1 = req->nan_channels[i].center_freq1;
+		ch_tlv[i].center_freq2 = req->nan_channels[i].center_freq2;
 		ch_tlv[i].chan_width = req->nan_channels[i].ch_width;
 		ch_tlv[i].rx_nss = req->nan_channels[i].rx_nss;
 
