@@ -2249,11 +2249,19 @@ static QDF_STATUS nan_peer_params_cmd_tlv(wmi_unified_t wmi_handle,
 			     req->peer_cap_len);
 	}
 
-	wmi_debug("vdev_id=%d, peer_nmi_addr="QDF_MAC_ADDR_FMT", peer_ndi_addr="QDF_MAC_ADDR_FMT", flags=0x%x, caps_ie_len=%d",
-		 req->vdev_id,
-		 QDF_MAC_ADDR_REF(req->peer_nmi_addr.bytes),
-		 QDF_MAC_ADDR_REF(req->peer_ndi_mac_addr.bytes),
-		 cmd->peer_flags, cmd->peer_caps_ie_len);
+	wmi_debug("nan_peer_params_cmd_tlv params:");
+	wmi_debug("  vdev_id=%d", req->vdev_id);
+	wmi_debug("  peer_nmi_addr=" QDF_MAC_ADDR_FMT,
+		  QDF_MAC_ADDR_REF(req->peer_nmi_addr.bytes));
+	wmi_debug("  peer_ndi_mac_addr=" QDF_MAC_ADDR_FMT,
+		  QDF_MAC_ADDR_REF(req->peer_ndi_mac_addr.bytes));
+	wmi_debug("  peer_flags=0x%x", cmd->peer_flags);
+	wmi_debug("  peer_caps_ie_len=%d", cmd->peer_caps_ie_len);
+	if (cmd->peer_caps_ie_len && req->peer_cap) {
+		wmi_debug("  peer_cap (hex dump):");
+		QDF_TRACE_HEX_DUMP(QDF_MODULE_ID_WMI, QDF_TRACE_LEVEL_DEBUG,
+				   req->peer_cap, cmd->peer_caps_ie_len);
+	}
 
 	wmi_mtrace(WMI_NAN_PEER_PARAMS_CMDID, req->vdev_id, 0);
 	status = wmi_unified_cmd_send(wmi_handle, buf, len,
