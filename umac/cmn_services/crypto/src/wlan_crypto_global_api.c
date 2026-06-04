@@ -1474,6 +1474,7 @@ QDF_STATUS wlan_crypto_delkey(struct wlan_objmgr_vdev *vdev,
 				macaddr,
 				WLAN_CRYPTO_ID);
 		if (!peer) {
+			crypto_err("peer is null");
 			return QDF_STATUS_E_INVAL;
 		}
 		crypto_params = wlan_crypto_peer_get_comp_params(peer,
@@ -1488,6 +1489,8 @@ QDF_STATUS wlan_crypto_delkey(struct wlan_objmgr_vdev *vdev,
 	if (key_idx >= WLAN_CRYPTO_MAXKEYIDX) {
 		uint8_t igtk_idx = key_idx - WLAN_CRYPTO_MAXKEYIDX;
 		uint8_t bigtk_idx = igtk_idx - WLAN_CRYPTO_MAXIGTKKEYIDX;
+
+		crypto_err("__DEBUG__: IGTK/BIGTK");
 
 		if (!is_igtk(key_idx) && !(is_bigtk(key_idx))) {
 			crypto_err("igtk/bigtk key invalid keyid %d", key_idx);
@@ -1504,11 +1507,13 @@ QDF_STATUS wlan_crypto_delkey(struct wlan_objmgr_vdev *vdev,
 		if (key)
 			key->valid = 0;
 	} else {
+		crypto_err("__DEBUG__: non-IGTK/BIGTK");
 		key = crypto_priv->crypto_key.key[key_idx];
 		crypto_priv->crypto_key.key[key_idx] = NULL;
 	}
 
 	if (!key) {
+		crypto_err("key is null");
 		ret = QDF_STATUS_E_INVAL;
 		goto ret_rel_ref;
 	}
