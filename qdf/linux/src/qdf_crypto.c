@@ -58,7 +58,7 @@ int qdf_get_hash(uint8_t *type,
 				 addr, addr_len, hash);
 }
 
-int qdf_get_hmac_hash(uint8_t *type, uint8_t *key,
+int qdf_get_hmac_hash(const uint8_t *type, uint8_t *key,
 		uint32_t keylen,
 		uint8_t element_cnt, uint8_t *addr[], uint32_t *addr_len,
 		int8_t *hash)
