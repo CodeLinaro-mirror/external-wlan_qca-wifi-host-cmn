@@ -41,6 +41,7 @@
 #include <wlan_objmgr_peer_obj.h>
 #include "wlan_crypto_def_i.h"
 #include "wlan_crypto_obj_mgr_i.h"
+#include "wlan_cm_api.h"
 
 #ifdef FEATURE_WLAN_WAPI
 #ifdef FEATURE_WAPI_BIG_ENDIAN

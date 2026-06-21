@@ -710,7 +710,7 @@ struct mlo_link_info
 	if (!mlo_dev_ctx)
 		return NULL;
 
-	link_info = &mlo_dev_ctx->link_ctx->links_info[0];
+	link_info = &mlo_dev_ctx->sta_ctx->links_info[0];
 	for (link_info_iter = 0; link_info_iter < WLAN_MAX_ML_BSS_LINKS;
 	     link_info_iter++) {
 		if (link_info->vdev_id == vdev_id)
