@@ -584,6 +584,9 @@ struct wlan_cm_connect_resp {
 	struct qdf_mac_addr mld_addr;
 	struct mlo_partner_info ml_parnter_info;
 #endif
+#ifdef WLAN_FEATURE_11BI_SECURITY
+	bool is_assoc_encrypted;
+#endif
 };
 
 #ifdef WLAN_VENDOR_HANDOFF_CONTROL
