@@ -1974,7 +1974,7 @@ static QDF_STATUS nan_local_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 
 	/* Calculate lengths (4-byte aligned) */
 	/* Schedule is uint16_t[512] = 1024 bytes */
-	schedule_len = qdf_roundup(NAN_MAX_SCHEDULE_SLOTS * sizeof(uint16_t), sizeof(uint32_t));
+	schedule_len = qdf_roundup(NAN_MAX_SCHEDULE_SLOTS * sizeof(uint8_t), sizeof(uint32_t));
 	channels_len = qdf_roundup(req->num_channels * sizeof(wmi_nan_channel), sizeof(uint32_t));
 
 	/* Total length */
@@ -2004,12 +2004,18 @@ static QDF_STATUS nan_local_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 	/* Pack schedule bitmap */
 	WMITLV_SET_HDR(tlv_ptr, WMITLV_TAG_ARRAY_BYTE, schedule_len);
 	tlv_ptr += WMI_TLV_HDR_SIZE;
-	qdf_mem_copy(&tlv_ptr[WMI_TLV_HDR_SIZE], req->schedule,
-		     NAN_MAX_SCHEDULE_SLOTS);
-	tlv_ptr += schedule_len;
+	qdf_mem_copy(tlv_ptr, req->schedule, NAN_MAX_SCHEDULE_SLOTS);
 
 	wmi_debug("channels_len %d schedule_len %d", channels_len, schedule_len);
+	wmi_debug("sheenam local schedule dump");
+	QDF_TRACE_HEX_DUMP(QDF_MODULE_ID_WMI, QDF_TRACE_LEVEL_DEBUG,
+                            &req->schedule, NAN_MAX_SCHEDULE_SLOTS);
 	/* Pack channel list */
+	wmi_debug("TLV dump");
+	QDF_TRACE_HEX_DUMP(QDF_MODULE_ID_WMI, QDF_TRACE_LEVEL_DEBUG,
+                            tlv_ptr, NAN_MAX_SCHEDULE_SLOTS);
+
+	tlv_ptr += schedule_len;
 	WMITLV_SET_HDR(tlv_ptr, WMITLV_TAG_ARRAY_STRUC, channels_len);
 	tlv_ptr += WMI_TLV_HDR_SIZE;
 
