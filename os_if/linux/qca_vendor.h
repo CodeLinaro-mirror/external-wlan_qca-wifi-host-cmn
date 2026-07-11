@@ -11922,6 +11922,18 @@ enum qca_wlan_vendor_attr_wifi_test_config {
 	 */
 	QCA_WLAN_VENDOR_ATTR_CONFIG_NAN_WARMUP_TIMER = 84,
 
+	/* 16-bit unsigned value to configure the NAN availability attribute
+	 * update delay in milliseconds after a DFS channel evacuation event.
+	 * When set to a non-zero value, the NAN Availability attribute update
+	 * (schedule rebuild, firmware push, and Schedule Update Notification)
+	 * is deferred by this many milliseconds after the ANDC leaves the DFS
+	 * channel. A value of 0 (default) disables the delay and restores
+	 * the synchronous evacuation behaviour.
+	 *
+	 * This attribute is used to configure the testbed device.
+	 */
+	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_NAN_DELAY_AVAIL_UPDATE = 85,
+
 	/* keep last */
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_AFTER_LAST,
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_MAX =

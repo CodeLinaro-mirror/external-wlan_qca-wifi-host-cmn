@@ -655,6 +655,51 @@ send_nan_change_conf_req_cmd_tlv(wmi_unified_t wmi_handle,
 	return ret;
 }
 
+/**
+ * send_nan_test_config_req_cmd_tlv() - send NAN test config to target
+ * @wmi_handle: wmi handle
+ * @nan_req: NAN test configuration request
+ *
+ * Return: QDF status
+ */
+static QDF_STATUS
+send_nan_test_config_req_cmd_tlv(wmi_unified_t wmi_handle,
+				 struct nan_test_config_req *nan_req)
+{
+	wmi_nan_test_config_cmd_fixed_param *cmd;
+	wmi_buf_t buf;
+	QDF_STATUS ret;
+	uint32_t len;
+
+	len = sizeof(*cmd);
+	buf = wmi_buf_alloc(wmi_handle, len);
+	if (!buf)
+		return QDF_STATUS_E_NOMEM;
+
+	cmd = (wmi_nan_test_config_cmd_fixed_param *)wmi_buf_data(buf);
+	WMITLV_SET_HDR(&cmd->tlv_header,
+		       WMITLV_TAG_STRUC_wmi_nan_test_config_cmd_fixed_param,
+		       WMITLV_GET_STRUCT_TLVLEN(
+					wmi_nan_test_config_cmd_fixed_param));
+	cmd->nan_test_conf_change_bitmap = nan_req->nan_test_conf_change_bitmap;
+	cmd->nan_dfs_delay_nan_avail_update =
+					nan_req->nan_dfs_delay_nan_avail_update;
+
+	wmi_debug("NAN test config: bitmap=0x%x dfs_delay=%u ms",
+		  cmd->nan_test_conf_change_bitmap,
+		  cmd->nan_dfs_delay_nan_avail_update);
+
+	wmi_mtrace(WMI_NAN_TEST_CONFIG_CMDID, NO_SESSION, 0);
+	ret = wmi_unified_cmd_send(wmi_handle, buf, len,
+				   WMI_NAN_TEST_CONFIG_CMDID);
+	if (QDF_IS_STATUS_ERROR(ret)) {
+		wmi_err("Failed to send NAN test config cmd ret = %d", ret);
+		wmi_buf_free(buf);
+	}
+
+	return ret;
+}
+
 #endif
 
 /**
@@ -2407,6 +2452,7 @@ static void wmi_nan_standard_mode_event_ops(struct wmi_ops *ops)
 	ops->send_nan_stop_req_cmd = send_nan_stop_req_cmd_tlv;
 	ops->send_nan_start_req_cmd = send_nan_start_req_cmd_tlv;
 	ops->send_nan_change_conf_req_cmd = send_nan_change_conf_req_cmd_tlv;
+	ops->send_nan_test_config_req_cmd = send_nan_test_config_req_cmd_tlv;
 }
 #else
 static inline

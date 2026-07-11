@@ -65,21 +65,6 @@ QDF_STATUS wmi_unified_nan_stop_req_cmd(wmi_unified_t wmi_handle,
  */
 QDF_STATUS wmi_unified_nan_start_req(wmi_unified_t wmi_handle,
 				     struct nan_enable_req *nan_req);
-#else
-static inline QDF_STATUS
-wmi_unified_nan_stop_req_cmd(wmi_unified_t wmi_handle,
-			     struct nan_disable_req *nan_req)
-{
-	return QDF_STATUS_SUCCESS;
-}
-
-static inline QDF_STATUS
-wmi_unified_nan_start_req(wmi_unified_t wmi_handle,
-			  struct nan_enable_req *nan_req)
-{
-	return QDF_STATUS_SUCCESS;
-}
-#endif
 
 /**
  * wmi_unified_nan_change_conf_req() - Request to change NAN configuration
@@ -90,6 +75,45 @@ wmi_unified_nan_start_req(wmi_unified_t wmi_handle,
  */
 QDF_STATUS wmi_unified_nan_change_conf_req(wmi_unified_t wmi_handle,
 					   struct nan_change_conf_req *nan_req);
+
+/**
+ * wmi_unified_nan_test_config_req() - Send NAN test configuration to firmware
+ * @wmi_handle: wmi handle
+ * @nan_req: Pointer to NAN test config request structure
+ *
+ * Return: QDF_STATUS
+ */
+QDF_STATUS wmi_unified_nan_test_config_req(wmi_unified_t wmi_handle,
+					   struct nan_test_config_req *nan_req);
+#else
+static inline QDF_STATUS
+wmi_unified_nan_stop_req_cmd(wmi_unified_t wmi_handle,
+			     struct nan_disable_req *nan_req)
+{
+	return QDF_STATUS_E_NOSUPPORT;
+}
+
+static inline QDF_STATUS
+wmi_unified_nan_start_req(wmi_unified_t wmi_handle,
+			  struct nan_enable_req *nan_req)
+{
+	return QDF_STATUS_SUCCESS;
+}
+
+static inline QDF_STATUS
+wmi_unified_nan_change_conf_req(wmi_unified_t wmi_handle,
+				struct nan_change_conf_req *nan_req)
+{
+	return QDF_STATUS_SUCCESS;
+}
+
+static inline QDF_STATUS
+wmi_unified_nan_test_config_req(wmi_unified_t wmi_handle,
+				struct nan_test_config_req *nan_req)
+{
+	return QDF_STATUS_E_NOSUPPORT;
+}
+#endif
 
 /**
  * wmi_unified_ndp_initiator_req_cmd_send - api to send initiator request to FW
