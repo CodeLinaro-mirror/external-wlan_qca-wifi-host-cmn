@@ -29,6 +29,7 @@
 #include "wlan_ptt_sock_svc.h"
 #include "wlan_nlink_common.h"
 #include "os_if_wifi_pos.h"
+#include "os_if_wifi_pos_utils.h"
 #include <wlan_lmac_if_def.h>
 #include "wifi_pos_api.h"
 #include "wlan_cfg80211.h"
@@ -1607,7 +1608,7 @@ os_if_wifi_pos_usd_peer_delete_complete(struct wlan_objmgr_psoc *psoc,
  *
  * Return: WMI_HOST_RATE_PREAMBLE value
  */
-static enum nl80211_preamble
+enum nl80211_preamble
 osif_pmsr_wmi_preamble_to_nl(uint32_t preamble)
 {
 	switch (preamble) {
@@ -1622,7 +1623,7 @@ osif_pmsr_wmi_preamble_to_nl(uint32_t preamble)
 	}
 }
 
-static void
+void
 osif_rtt_populate_rate_info(struct rate_info *rate, uint32_t preamble,
 			    uint8_t mcs, uint8_t nss, uint8_t bw, uint8_t gi)
 {

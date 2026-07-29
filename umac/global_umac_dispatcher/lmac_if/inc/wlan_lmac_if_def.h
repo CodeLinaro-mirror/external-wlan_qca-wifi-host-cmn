@@ -2705,6 +2705,10 @@ struct wlan_lmac_if_iot_sim_rx_ops {
  * @wifi_pos_vdev_delete_all_ranging_peers_cb: Delete all ranging peers for
  * given vdev. This is called before vdev delete to cleanup all the ranging
  * peers of that vdev.
+ * @wifi_pos_nan_ranging_report_cb: Callback into the NAN component to
+ * handle a RTT peer measurement report whose vdev belongs to a NAN
+ * Discovery (QDF_NAN_DISC_MODE) vdev. Populated by the NAN component
+ * itself; left NULL if NAN is not present/enabled.
  */
 struct wlan_lmac_if_wifi_pos_rx_ops {
 	int (*oem_rsp_event_rx)(struct wlan_objmgr_psoc *psoc,
@@ -2729,6 +2733,11 @@ struct wlan_lmac_if_wifi_pos_rx_ops {
 			(struct wlan_objmgr_psoc *psoc, uint8_t vdev_id);
 	QDF_STATUS (*wifi_pos_vdev_delete_all_ranging_peers_cb)
 					(struct wlan_objmgr_vdev *vdev);
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+	QDF_STATUS (*wifi_pos_nan_ranging_report_cb)
+			(struct wlan_objmgr_psoc *psoc,
+			 struct wifi_pos_peer_meas_report *report);
+#endif /* CFG80211_NAN_RANGING_SUPPORTED */
 };
 #endif
 

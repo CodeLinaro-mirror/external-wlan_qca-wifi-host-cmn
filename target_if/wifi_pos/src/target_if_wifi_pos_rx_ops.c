@@ -32,6 +32,7 @@
 #include "target_if_wifi_pos_rx_ops.h"
 #include "wifi_pos_utils_i.h"
 #include "target_if.h"
+#include "wlan_objmgr_vdev_obj.h"
 
 static struct wlan_lmac_if_wifi_pos_rx_ops *
 target_if_wifi_pos_get_rxops(struct wlan_objmgr_psoc *psoc)
@@ -294,6 +295,44 @@ int target_if_wifi_pos_pasn_peer_delete_ev_handler(ol_scn_t scn,
 #endif
 
 #if defined(WLAN_FEATURE_RTT_11AZ_SUPPORT)
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+static bool
+target_if_wifi_pos_route_nan_ranging_report(
+		struct wlan_objmgr_psoc *psoc,
+		struct wlan_lmac_if_wifi_pos_rx_ops *rx_ops,
+		struct wifi_pos_peer_meas_report *report)
+{
+	struct wlan_objmgr_vdev *vdev;
+	enum QDF_OPMODE opmode = QDF_MAX_NO_OF_MODE;
+
+	vdev = wlan_objmgr_get_vdev_by_id_from_psoc(
+			psoc, report->vdev_id, WLAN_WIFI_POS_TGT_IF_ID);
+	if (vdev) {
+		opmode = wlan_vdev_mlme_get_opmode(vdev);
+		wlan_objmgr_vdev_release_ref(vdev, WLAN_WIFI_POS_TGT_IF_ID);
+	}
+
+	if (opmode == QDF_NAN_DISC_MODE) {
+		if (rx_ops->wifi_pos_nan_ranging_report_cb)
+			rx_ops->wifi_pos_nan_ranging_report_cb(psoc, report);
+		wlan_objmgr_psoc_release_ref(psoc, WLAN_WIFI_POS_TGT_IF_ID);
+		qdf_mem_free(report);
+		return true;
+	}
+
+	return false;
+}
+#else
+static inline bool
+target_if_wifi_pos_route_nan_ranging_report(
+		struct wlan_objmgr_psoc *psoc,
+		struct wlan_lmac_if_wifi_pos_rx_ops *rx_ops,
+		struct wifi_pos_peer_meas_report *report)
+{
+	return true;
+}
+#endif /* CFG80211_NAN_RANGING_SUPPORTED */
+
 int target_if_wifi_pos_rtt_peer_meas_report_ev_handler(ol_scn_t scn,
 						       uint8_t *buf,
 						       uint32_t len)
@@ -334,9 +373,18 @@ int target_if_wifi_pos_rtt_peer_meas_report_ev_handler(ol_scn_t scn,
 	}
 
 	rx_ops = target_if_wifi_pos_get_rx_ops(psoc);
-	if (!rx_ops || !rx_ops->wifi_pos_rtt_peer_meas_report_cb) {
-		wifi_pos_err("%s is null",
-			     !rx_ops ? "rx_ops" : "rx_ops_cb");
+	if (!rx_ops) {
+		wifi_pos_err("rx_ops is null");
+		wlan_objmgr_psoc_release_ref(psoc, WLAN_WIFI_POS_TGT_IF_ID);
+		qdf_mem_free(report);
+		return -EINVAL;
+	}
+
+	if (target_if_wifi_pos_route_nan_ranging_report(psoc, rx_ops, report))
+		wifi_pos_debug("nan ranging report not updated");
+
+	if (!rx_ops->wifi_pos_rtt_peer_meas_report_cb) {
+		wifi_pos_err("rx_ops_cb is null");
 		wlan_objmgr_psoc_release_ref(psoc, WLAN_WIFI_POS_TGT_IF_ID);
 		qdf_mem_free(report);
 		return -EINVAL;

@@ -25,6 +25,31 @@
 #include "qdf_status.h"
 #include <wlan_objmgr_cmn.h>
 #include "wifi_pos_public_struct.h"
+#include "wlan_cfg80211.h"
+
+#if defined(WIFI_POS_CONVERGED) && defined(WLAN_FEATURE_RTT_11AZ_SUPPORT)
+/**
+ * osif_pmsr_wmi_preamble_to_nl() - Map WMI preamble to NL80211 preamble
+ * @preamble: WMI_HOST_RATE_PREAMBLE value
+ *
+ * Return: nl80211_preamble value
+ */
+enum nl80211_preamble osif_pmsr_wmi_preamble_to_nl(uint32_t preamble);
+
+/**
+ * osif_rtt_populate_rate_info() - Populate a struct rate_info from WMI
+ * peer measurement rate fields
+ * @rate: [out] rate_info to populate
+ * @preamble: WMI_HOST_RATE_PREAMBLE value
+ * @mcs: MCS index
+ * @nss: number of spatial streams
+ * @bw: channel bandwidth code
+ * @gi: guard interval code
+ */
+void osif_rtt_populate_rate_info(struct rate_info *rate, uint32_t preamble,
+				 uint8_t mcs, uint8_t nss, uint8_t bw,
+				 uint8_t gi);
+#endif /* CFG80211_NAN_RANGING_SUPPORTED */
 
 #if defined(WIFI_POS_CONVERGED)
 /**
