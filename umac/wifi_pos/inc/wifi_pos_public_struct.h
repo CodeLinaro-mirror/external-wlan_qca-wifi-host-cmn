@@ -371,6 +371,8 @@ struct wlan_wifi_pos_peer_priv_obj {
  * @ch_phymode: PHY mode
  * @report_ap_tsf: Report AP TSF flag
  * @pd_request: Proximity Detection request flag
+ * @nan_request: NAN ranging request flag; set when request_type is
+ *               NL80211_PMSR_FTM_REQ_TYPE_NAN
  * @ftm_requested: FTM requested flag
  * @asap_mode: ASAP mode flag
  * @lci_req: LCI request flag
@@ -391,6 +393,8 @@ struct wlan_wifi_pos_peer_priv_obj {
  * @nominal_time: Nominal time for Availability Window
  * @measurements_per_aw: Measurements per Availability Window
  * @aw_duration: Availability Window duration
+ * @ranging_interval_ms: Maximum interval in ms between consecutive NAN ranging
+ *                       measurements; valid only when @nan_request is set
  */
 struct wmi_rtt_peer_meas_req_peer_params {
 	uint8_t dest_mac[QDF_MAC_ADDR_SIZE];
@@ -402,6 +406,7 @@ struct wmi_rtt_peer_meas_req_peer_params {
 
 	uint8_t report_ap_tsf;
 	uint8_t pd_request;
+	uint8_t nan_request;
 	uint8_t ftm_requested;
 	uint8_t asap_mode;
 	uint8_t lci_req;
@@ -422,6 +427,7 @@ struct wmi_rtt_peer_meas_req_peer_params {
 	uint16_t nominal_time;
 	uint8_t measurements_per_aw;
 	uint8_t aw_duration;
+	uint32_t ranging_interval_ms;
 };
 
 /**
