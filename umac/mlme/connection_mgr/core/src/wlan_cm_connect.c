@@ -459,7 +459,7 @@ bool cm_is_ml_connection(struct wlan_objmgr_vdev *vdev,
 	mlme_debug("eht_cap:%d mac_zero:%d user_flag:%d phy_mode_allow_mlo:%d",
 		   eht_capab, !qdf_is_macaddr_zero(mld_mac),
 		   !wlan_vdev_mlme_get_user_dis_eht_flag(vdev),
-		   IS_WLAN_PHYMODE_ALLOW_MLO(req->cur_candidate->entry->phy_mode));
+		   IS_WLAN_PHYMODE_EHT(req->cur_candidate->entry->phy_mode));
 	if (eht_capab && !qdf_is_macaddr_zero(mld_mac) &&
 	    IS_WLAN_PHYMODE_EHT(req->cur_candidate->entry->phy_mode) &&
 	    !wlan_vdev_mlme_get_user_dis_eht_flag(vdev) &&
