@@ -34,6 +34,9 @@
 #include "wlan_objmgr_vdev_obj_i.h"
 #include "wlan_utility.h"
 
+void mlme_set_peer_pmf_status(struct wlan_objmgr_peer *peer,
+			      bool is_pmf_enabled);
+
 /*
  * APIs to Create/Delete Peer object APIs
  */
@@ -1573,5 +1576,6 @@ void wlan_peer_set_key_install_flag(struct wlan_objmgr_psoc *psoc,
 		      QDF_MAC_ADDR_REF(peer_mac_addr), is_key_installed);
 
 	wlan_peer_mlme_set_key_install_flag(peer, is_key_installed);
+	mlme_set_peer_pmf_status(peer, is_key_installed);
 	wlan_objmgr_peer_release_ref(peer, WLAN_OBJMGR_ID);
 }

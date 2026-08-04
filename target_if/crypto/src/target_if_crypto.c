@@ -225,7 +225,7 @@ QDF_STATUS target_if_crypto_set_key(struct wlan_objmgr_vdev *vdev,
 						   WLAN_CRYPTO_ID);
 		if (peer) {
 			peer_type = wlan_peer_get_peer_type(peer);
-			if (peer_type == WLAN_PEER_RTT_PASN &&
+			if ((peer_type == WLAN_PEER_RTT_PASN || WLAN_PEER_GENERIC_PASN) &&
 			    key_type == WLAN_CRYPTO_KEY_TYPE_UNICAST)
 				peer_exist = true;
 
@@ -267,7 +267,7 @@ QDF_STATUS target_if_crypto_set_key(struct wlan_objmgr_vdev *vdev,
 	/* Set PN check & security type in data path */
 	qdf_mem_copy(&pn[0], &params.key_rsc_counter, sizeof(uint64_t));
 
-	if (peer_type == WLAN_PEER_RTT_PASN)
+	if (peer_type == WLAN_PEER_RTT_PASN || peer_type == WLAN_PEER_GENERIC_PASN)
 		goto send_install_key;
 
 	cdp_set_pn_check(soc, vdev->vdev_objmgr.vdev_id, req->macaddr,
