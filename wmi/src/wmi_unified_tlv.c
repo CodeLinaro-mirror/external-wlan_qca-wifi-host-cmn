@@ -5469,15 +5469,14 @@ static inline QDF_STATUS populate_tx_send_params(uint8_t *bufp,
 	return status;
 }
 
-#ifdef CONFIG_HL_SUPPORT
 /**
- * send_mgmt_cmd_tlv() - WMI scan start function
+ * send_mgmt_cmd_tlv_hl() - WMI scan start function (high-latency bus)
  * @wmi_handle: handle to WMI.
  * @param: pointer to hold mgmt cmd parameter
  *
  * Return: QDF_STATUS_SUCCESS for success or error code
  */
-static QDF_STATUS send_mgmt_cmd_tlv(wmi_unified_t wmi_handle,
+static QDF_STATUS send_mgmt_cmd_tlv_hl(wmi_unified_t wmi_handle,
 				struct wmi_mgmt_params *param)
 {
 	wmi_buf_t buf;
@@ -5486,6 +5485,10 @@ static QDF_STATUS send_mgmt_cmd_tlv(wmi_unified_t wmi_handle,
 	wmi_mgmt_tx_send_cmd_fixed_param *cmd;
 	int32_t bufp_len = (param->frm_len < mgmt_tx_dl_frm_len) ? param->frm_len :
 		mgmt_tx_dl_frm_len;
+
+	wmi_debug("HL: vdev_id %d desc_id %d chanfreq %d frm_len %u bufp_len %u",
+		  param->vdev_id, param->desc_id, param->chanfreq,
+		  param->frm_len, bufp_len);
 
 	if (param->frm_len > mgmt_tx_dl_frm_len) {
 		wmi_err("mgmt frame len %u exceeds %u",
@@ -5549,15 +5552,15 @@ free_buf:
 	wmi_buf_free(buf);
 	return QDF_STATUS_E_FAILURE;
 }
-#else
+
 /**
- * send_mgmt_cmd_tlv() - WMI scan start function
+ * send_mgmt_cmd_tlv_ll() - WMI scan start function (low-latency bus)
  * @wmi_handle: handle to WMI.
  * @param: pointer to hold mgmt cmd parameter
  *
  * Return: QDF_STATUS_SUCCESS for success or error code
  */
-static QDF_STATUS send_mgmt_cmd_tlv(wmi_unified_t wmi_handle,
+static QDF_STATUS send_mgmt_cmd_tlv_ll(wmi_unified_t wmi_handle,
 				struct wmi_mgmt_params *param)
 {
 	wmi_buf_t buf;
@@ -5570,6 +5573,10 @@ static QDF_STATUS send_mgmt_cmd_tlv(wmi_unified_t wmi_handle,
 	wmi_mlo_tx_send_params *mlo_params;
 	int32_t bufp_len = (param->frm_len < mgmt_tx_dl_frm_len) ? param->frm_len :
 		mgmt_tx_dl_frm_len;
+
+	wmi_debug("LL: vdev_id %d desc_id %d chanfreq %d frm_len %u buf_len %u",
+		  param->vdev_id, param->desc_id, param->chanfreq,
+		  param->frm_len, bufp_len);
 
 	cmd_len = sizeof(wmi_mgmt_tx_send_cmd_fixed_param) +
 		  WMI_TLV_HDR_SIZE +
@@ -5670,7 +5677,26 @@ free_buf:
 	wmi_buf_free(buf);
 	return QDF_STATUS_E_FAILURE;
 }
-#endif /* CONFIG_HL_SUPPORT */
+
+/**
+ * send_mgmt_cmd_tlv() - WMI scan start function
+ * @wmi_handle: handle to WMI.
+ * @param: pointer to hold mgmt cmd parameter
+ *
+ * Dispatches to the high-latency or low-latency implementation based on
+ * param->is_high_latency (set by the caller from cdp_cfg_is_high_latency()).
+ *
+ * Return: QDF_STATUS_SUCCESS for success or error code
+ */
+static QDF_STATUS send_mgmt_cmd_tlv(wmi_unified_t wmi_handle,
+				struct wmi_mgmt_params *param)
+{
+	wmi_debug("desc_id %d is_high_latency %d", param->desc_id,
+		  param->is_high_latency);
+	if (param->is_high_latency)
+		return send_mgmt_cmd_tlv_hl(wmi_handle, param);
+	return send_mgmt_cmd_tlv_ll(wmi_handle, param);
+}
 
 /**
  * send_modem_power_state_cmd_tlv() - set modem power state to fw

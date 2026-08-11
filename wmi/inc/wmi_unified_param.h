@@ -50,11 +50,7 @@
 #define QOS_CONTROL_LEN 2
 
 #define WMI_MAC_MAX_SSID_LENGTH              32
-#ifndef CONFIG_HL_SUPPORT
-#define mgmt_tx_dl_frm_len 64
-#else
 #define mgmt_tx_dl_frm_len 1532
-#endif
 #define WMI_SMPS_MASK_LOWER_16BITS 0xFF
 #define WMI_SMPS_MASK_UPPER_3BITS 0x7
 #define WMI_SMPS_PARAM_VALUE_S 29
@@ -2032,6 +2028,8 @@ struct tx_send_params {
  * @peer_rssi: peer RSSI value
  * @mlo_link_agnostic: if true, can send on any active link
  * @band: TX packet band info. Refer enum wmi_mlo_band_info_t
+ * @is_high_latency: set by WMA from cdp_cfg_is_high_latency(); selects
+ *  send_mgmt_cmd_tlv_hl() vs send_mgmt_cmd_tlv_ll()
  */
 struct wmi_mgmt_params {
 	void *tx_frame;
@@ -2050,6 +2048,7 @@ struct wmi_mgmt_params {
 	int8_t peer_rssi;
 	uint8_t mlo_link_agnostic;
 	uint8_t band;
+	bool is_high_latency;
 };
 
 /**
