@@ -7149,12 +7149,12 @@ enum qca_wlan_vendor_attr_config {
 	 * TWT concurrency.
 	 * 1 - Enable, 0 - Disable.
 	 */
-	QCA_WLAN_VENDOR_ATTR_CONFIG_TWT_CONCURRENCY_ENABLE = 144,
+	QCA_WLAN_VENDOR_ATTR_CONFIG_TWT_CONCURRENCY_ENABLE = 150,
 
 	/* 8-bit unsigned value to configure Broadcast TWT ID value to 0.
 	 * 1 - Enable, 0 - Disable.
 	 */
-	QCA_WLAN_VENDOR_ATTR_CONFIG_ALLOW_BTWT_ID0 = 145,
+	QCA_WLAN_VENDOR_ATTR_CONFIG_ALLOW_BTWT_ID0 = 151,
 
 	/* keep last */
 	QCA_WLAN_VENDOR_ATTR_CONFIG_AFTER_LAST,

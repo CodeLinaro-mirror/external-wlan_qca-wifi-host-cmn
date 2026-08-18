@@ -5527,6 +5527,8 @@ static QDF_STATUS send_mgmt_cmd_tlv_hl(wmi_unified_t wmi_handle,
 	cmd->tx_flags = param->tx_flags;
 	cmd->peer_rssi = param->peer_rssi;
 
+	wmi_debug("paddr_lo %d paddr_hi %d tx_params_valid %d tx_flags %d peer_rssi %d", cmd->paddr_lo, cmd->paddr_hi, cmd->tx_params_valid, cmd->tx_flags, cmd->peer_rssi);
+
 	wmi_mgmt_cmd_record(wmi_handle, WMI_MGMT_TX_SEND_CMDID,
 			bufp, cmd->vdev_id, cmd->chanfreq);
 
@@ -5627,6 +5629,8 @@ static QDF_STATUS send_mgmt_cmd_tlv_ll(wmi_unified_t wmi_handle,
 	cmd->buf_len = bufp_len;
 	cmd->tx_params_valid = param->tx_params_valid;
 	cmd->tx_flags = param->tx_flags;
+
+	wmi_debug("paddr_lo %d paddr_hi %d tx_params_valid %d tx_flags %d peer_rssi %d", cmd->paddr_lo, cmd->paddr_hi, cmd->tx_params_valid, cmd->tx_flags, cmd->peer_rssi);
 
 	wmi_mgmt_cmd_record(wmi_handle, WMI_MGMT_TX_SEND_CMDID,
 			bufp, cmd->vdev_id, cmd->chanfreq);
