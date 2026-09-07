@@ -21049,6 +21049,7 @@ extract_rtt_peer_meas_report_ev_tlv(wmi_unified_t wmi_handle, void *evt_buf,
 	dst->req_id = fixed_param->req_id;
 	dst->vdev_id = (uint8_t)fixed_param->vdev_id;
 	dst->num_peers = (uint8_t)param_buf->num_peer_meas_result_info;
+	dst->result_complete_flag = (uint8_t)fixed_param->result_complete_flag;
 
 	buf = param_buf->peer_meas_result_info;
 	if (!buf && dst->num_peers) {

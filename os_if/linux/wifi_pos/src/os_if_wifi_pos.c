@@ -1876,7 +1876,16 @@ os_if_wifi_pos_send_rtt_peer_meas_result(struct wlan_objmgr_psoc *psoc,
 		cfg80211_pmsr_report(wdev, &request, &pmsr_result,
 				     qdf_mem_malloc_flags());
 
-		if (res->final && !req_cleared && legacy_cb->pmsr_req_clear_cb) {
+		if (res->final && !req_cleared && legacy_cb->pmsr_req_clear_cb &&
+		    !report->result_complete_flag) {
+			legacy_cb->pmsr_req_clear_cb(wiphy);
+			req_cleared = true;
+		}
+	}
+
+	if (report->result_complete_flag) {
+		cfg80211_pmsr_complete(wdev, &request, qdf_mem_malloc_flags());
+		if (legacy_cb->pmsr_req_clear_cb) {
 			legacy_cb->pmsr_req_clear_cb(wiphy);
 			req_cleared = true;
 		}

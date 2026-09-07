@@ -312,6 +312,8 @@ struct wifi_pos_peer_meas_report {
 	uint32_t req_id;
 	uint8_t vdev_id;
 	uint8_t num_peers;
+	/* 1: all peer results delivered, 0: more results pending */
+	uint8_t result_complete_flag;
 	struct wifi_pos_peer_meas_result
 	peer_result[WLAN_MAX_11AZ_PEERS];
 };
