@@ -26904,6 +26904,8 @@ static void populate_tlv_service(uint32_t *wmi_service)
 				WMI_SERVICE_SMD_BSS_TRANSITION_SUPPORT;
 	wmi_service[wmi_service_passthru_vdev_chan_hop_schedule_support] =
 				WMI_SERVICE_PASSTHRU_VDEV_CHAN_HOP_SCHEDULE_SUPPORT;
+	wmi_service[wmi_service_nan_ranging_offload_support] =
+			WMI_SERVICE_NAN_RANGING_OFFLOAD_SUPPORT;
 }
 
 /**

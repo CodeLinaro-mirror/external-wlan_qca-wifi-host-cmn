@@ -7176,6 +7176,7 @@ typedef enum {
 #endif /* FEATURE_SNR_STATS */
 	wmi_service_smd_bss_transition_support,
 	wmi_service_passthru_vdev_chan_hop_schedule_support,
+	wmi_service_nan_ranging_offload_support,
 	wmi_services_max,
 } wmi_conv_service_ids;
 #define WMI_SERVICE_UNAVAILABLE 0xFFFF

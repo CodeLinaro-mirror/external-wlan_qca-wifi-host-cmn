@@ -1236,14 +1236,35 @@ nan_ndp_update_config_tlv(wmi_unified_t wmi_handle,
 }
 
 #if defined(WLAN_FEATURE_NAN) && defined(FEATURE_WLAN_SUPPORT_NAN_OFFLOAD_MODE)
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+static uint32_t
+wmi_nan_get_ranging_cfg_tlv_len(struct nan_add_func_params *params,
+				bool ranging_supported)
+{
+	if (params->ranging_required && ranging_supported)
+		return sizeof(wmi_nan_disc_ranging_config_param);
+	return 0;
+}
+#else
+static inline uint32_t
+wmi_nan_get_ranging_cfg_tlv_len(struct nan_add_func_params *params,
+				bool ranging_supported)
+{
+	return 0;
+}
+#endif /* CFG80211_NAN_RANGING_SUPPORTED */
+
 /**
  * wmi_nan_add_func_calculate_len() - Calculate total buffer length needed
  * @params: Internal NAN function parameters
+ * @ranging_supported: Whether FW advertises NAN ranging offload support;
+ *		       gates inclusion of the ranging config TLV
  *
  * Return: Total length in bytes, or 0 if any field exceeds its maximum.
  */
 static
-uint32_t wmi_nan_add_func_calculate_len(struct nan_add_func_params *params)
+uint32_t wmi_nan_add_func_calculate_len(struct nan_add_func_params *params,
+					bool ranging_supported)
 {
 	uint32_t len = sizeof(wmi_nan_disc_service_req_cmd_fixed_param);
 	uint32_t tlv_len = 0;
@@ -1268,13 +1289,57 @@ uint32_t wmi_nan_add_func_calculate_len(struct nan_add_func_params *params)
 	tlv_len += WMI_TLV_HDR_SIZE +
 		   qdf_roundup(params->extra_nan_attrs_len, sizeof(uint32_t));
 
+	tlv_len += wmi_nan_get_ranging_cfg_tlv_len(params, ranging_supported);
+
 	return len + tlv_len;
 }
+
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+static void
+wmi_nan_populate_ranging_cfg_tlv(struct nan_add_func_params *params,
+				 uint8_t *buf_ptr)
+{
+	wmi_nan_disc_ranging_config_param *ranging_cfg;
+
+	ranging_cfg = (wmi_nan_disc_ranging_config_param *)buf_ptr;
+	WMITLV_SET_HDR(&ranging_cfg->tlv_header,
+		       WMITLV_TAG_STRUC_wmi_nan_disc_ranging_config_param,
+		       WMITLV_GET_STRUCT_TLVLEN(
+				wmi_nan_disc_ranging_config_param));
+
+	ranging_cfg->ranging_required = params->ranging_required;
+	ranging_cfg->ranging_interval_ms = params->ranging_interval_ms;
+	ranging_cfg->ranging_indication_event = 0;
+	ranging_cfg->ingress_distance_mm = params->ingress_distance_mm;
+	ranging_cfg->egress_distance_mm = params->egress_distance_mm;
+	ranging_cfg->ftms_per_burst = params->ftms_per_burst;
+	ranging_cfg->preamble = params->preamble;
+
+	if (params->chandef_valid) {
+		ranging_cfg->channel_width = params->channel_width;
+		ranging_cfg->chan_freq = params->chan_freq;
+		ranging_cfg->center_freq0 = params->center_freq0;
+		ranging_cfg->center_freq1 = params->center_freq1;
+	} else {
+		ranging_cfg->channel_width = 0;
+		ranging_cfg->chan_freq = 0;
+		ranging_cfg->center_freq0 = 0;
+		ranging_cfg->center_freq1 = 0;
+	}
+}
+#else
+static inline void
+wmi_nan_populate_ranging_cfg_tlv(struct nan_add_func_params *params,
+				 uint8_t *buf_ptr)
+{
+}
+#endif /* CFG80211_NAN_RANGING_SUPPORTED */
 
 /**
  * wmi_nan_add_func_populate_tlv() - Populate TLVs for NAN add function command
  * @params: Internal NAN function parameters
  * @cmd: WMI command fixed param structure (start of allocated WMI buffer)
+ * @ranging_supported: Whether FW advertises NAN ranging offload support
  * @buf_ptr: Same pointer as cmd, cast to uint8_t for byte arithmetic
  *
  * Return: QDF_STATUS_SUCCESS, or QDF_STATUS_E_INVAL for an unrecognised type.
@@ -1282,6 +1347,7 @@ uint32_t wmi_nan_add_func_calculate_len(struct nan_add_func_params *params)
 static QDF_STATUS
 wmi_nan_add_func_populate_tlv(struct nan_add_func_params *params,
 			      wmi_nan_disc_service_req_cmd_fixed_param *cmd,
+			      bool ranging_supported,
 			      uint8_t *buf_ptr)
 {
 	uint32_t aligned_len;
@@ -1450,8 +1516,25 @@ wmi_nan_add_func_populate_tlv(struct nan_add_func_params *params,
 			     params->extra_nan_attrs_len);
 	buf_ptr += aligned_len;
 
+	if (params->ranging_required && ranging_supported)
+		wmi_nan_populate_ranging_cfg_tlv(params, buf_ptr);
+
 	return QDF_STATUS_SUCCESS;
 }
+
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+static bool wmi_nan_is_ranging_offload_supported(wmi_unified_t wmi_handle)
+{
+	return wmi_service_enabled(wmi_handle,
+				   wmi_service_nan_ranging_offload_support);
+}
+#else
+static inline bool
+wmi_nan_is_ranging_offload_supported(wmi_unified_t wmi_handle)
+{
+	return false;
+}
+#endif /* CFG80211_NAN_RANGING_SUPPORTED */
 
 /**
  * send_add_nan_func_cmd_tlv() - Send NAN add function command (TLV format)
@@ -1468,6 +1551,7 @@ send_add_nan_func_cmd_tlv(wmi_unified_t wmi_handle,
 	wmi_buf_t buf;
 	uint8_t *buf_ptr;
 	uint32_t len;
+	bool ranging_supported = false;
 	QDF_STATUS status;
 
 	if (!wmi_handle || !params) {
@@ -1475,7 +1559,11 @@ send_add_nan_func_cmd_tlv(wmi_unified_t wmi_handle,
 		return QDF_STATUS_E_INVAL;
 	}
 
-	len = wmi_nan_add_func_calculate_len(params);
+	ranging_supported = wmi_nan_is_ranging_offload_supported(wmi_handle);
+	if (params->ranging_required && !ranging_supported)
+		wmi_debug("FW does not support or ranging is not required");
+
+	len = wmi_nan_add_func_calculate_len(params, ranging_supported);
 
 	buf = wmi_buf_alloc(wmi_handle, len);
 	if (!buf) {
@@ -1486,7 +1574,8 @@ send_add_nan_func_cmd_tlv(wmi_unified_t wmi_handle,
 	buf_ptr = (uint8_t *)wmi_buf_data(buf);
 	cmd = (wmi_nan_disc_service_req_cmd_fixed_param *)buf_ptr;
 
-	status = wmi_nan_add_func_populate_tlv(params, cmd, buf_ptr);
+	status = wmi_nan_add_func_populate_tlv(params, cmd, ranging_supported,
+					       buf_ptr);
 	if (QDF_IS_STATUS_ERROR(status)) {
 		wmi_buf_free(buf);
 		return status;
