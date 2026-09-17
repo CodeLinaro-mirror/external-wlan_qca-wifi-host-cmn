@@ -21436,9 +21436,22 @@ wmi_rtt_set_nan_peer_params(wmi_rtt_peer_meas_req_peer_info *peer_info,
 			    struct wmi_rtt_peer_meas_req_cmd_params *params,
 			    uint32_t i)
 {
-	WMI_RTT_PEER_MEAS_REQ_FLAG_NAN_REQUEST_SET(peer_info[i].request_flag,
-						   params->peers[i].nan_request);
 	peer_info[i].ranging_interval_ms = params->peers[i].ranging_interval_ms;
+}
+
+static void
+update_rtt_peer_meas_nan_vdev_type(
+	wmi_rtt_peer_meas_req_peer_info *peer_info_entry,
+	struct wmi_rtt_peer_meas_req_peer_params *peer_param)
+{
+	if (peer_param->nan_request) {
+		WMI_RTT_PEER_MEAS_REQ_PARAMS_VDEV_TYPE_SET(
+				peer_info_entry->params,
+				WMI_VDEV_TYPE_NAN);
+		WMI_RTT_PEER_MEAS_REQ_PARAMS_VDEV_TYPE_VALID_SET(
+				peer_info_entry->params,
+				peer_param->nan_request);
+	}
 }
 #else
 static inline void
@@ -21447,8 +21460,14 @@ wmi_rtt_set_nan_peer_params(wmi_rtt_peer_meas_req_peer_info *peer_info,
 			    uint32_t i)
 {
 }
-#endif /* CFG80211_NAN_RANGING_SUPPORTED */
 
+static inline void
+update_rtt_peer_meas_nan_vdev_type(
+	wmi_rtt_peer_meas_req_peer_info *peer_info_entry,
+	struct wmi_rtt_peer_meas_req_peer_params *peer_param)
+{
+}
+#endif
 static QDF_STATUS
 send_rtt_peer_meas_req_cmd_tlv(wmi_unified_t wmi_handle,
 			       struct wmi_rtt_peer_meas_req_cmd_params *params)
@@ -21567,6 +21586,8 @@ send_rtt_peer_meas_req_cmd_tlv(wmi_unified_t wmi_handle,
 								  params->peers[i].measurements_per_aw);
 		WMI_RTT_PEER_MEAS_REQ_AW_SUB_ELEM_AW_DURATION_SET(peer_info[i].availibility_sub_elem,
 								  params->peers[i].aw_duration);
+		update_rtt_peer_meas_nan_vdev_type(&peer_info[i], &params->peers[i]);
+
 		wmi_err("peer[%u]: dest_mac="QDF_MAC_ADDR_FMT" mhz=%u freq1=%u freq2=%u phymode:%d req_flag=0x%x preamble=0x%x ctrl_flag=0x%x burst_per=%u burst_info=0x%x min_time=%u max_time=%u avail_sub_elem=0x%x",
 			i, QDF_MAC_ADDR_REF(params->peers[i].dest_mac),
 			params->peers[i].ch_freq,
