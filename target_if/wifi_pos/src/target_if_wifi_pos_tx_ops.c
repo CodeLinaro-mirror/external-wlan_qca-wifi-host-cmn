@@ -215,7 +215,8 @@ target_if_wifi_pos_send_rtt_peer_meas_req(
 static QDF_STATUS
 target_if_wifi_pos_send_rtt_peer_meas_cancel(
 		struct wlan_objmgr_psoc *psoc,
-		uint32_t req_id)
+		uint32_t req_id,
+		uint32_t vdev_id)
 {
 	wmi_unified_t wmi = get_wmi_unified_hdl_from_psoc(psoc);
 
@@ -224,7 +225,7 @@ target_if_wifi_pos_send_rtt_peer_meas_cancel(
 		return QDF_STATUS_E_INVAL;
 	}
 
-	return wmi_send_rtt_peer_meas_cancel_cmd(wmi, req_id);
+	return wmi_send_rtt_peer_meas_cancel_cmd(wmi, req_id, vdev_id);
 }
 #else
 static inline QDF_STATUS

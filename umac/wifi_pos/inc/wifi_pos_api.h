@@ -680,11 +680,13 @@ wifi_pos_send_rtt_peer_meas_req(struct wlan_objmgr_psoc *psoc,
  * wifi_pos_send_rtt_peer_meas_cancel() - wrapper for send rtt peer meas cancel cmd
  * @psoc: psoc object
  * @req_id: rtt request id
+ * @vdev_id: vdev ID; NMI vdev_id for NAN ranging, vdev_id for non-NAN
  *
  * Return: QDF_STATUS_SUCCESS in case of success, else error codes
  */
 QDF_STATUS wifi_pos_send_rtt_peer_meas_cancel(struct wlan_objmgr_psoc *psoc,
-					      uint32_t req_id);
+					      uint32_t req_id,
+					      uint32_t vdev_id);
 
 #endif /* WIFI_POS_CONVERGED */
 

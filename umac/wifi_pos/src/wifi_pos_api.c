@@ -701,7 +701,8 @@ wifi_pos_send_rtt_peer_meas_req(struct wlan_objmgr_psoc *psoc,
 }
 
 QDF_STATUS wifi_pos_send_rtt_peer_meas_cancel(struct wlan_objmgr_psoc *psoc,
-					      uint32_t req_id)
+					      uint32_t req_id,
+					      uint32_t vdev_id)
 {
 	struct wlan_lmac_if_wifi_pos_tx_ops *tx_ops;
 
@@ -711,7 +712,7 @@ QDF_STATUS wifi_pos_send_rtt_peer_meas_cancel(struct wlan_objmgr_psoc *psoc,
 		return QDF_STATUS_E_NULL_VALUE;
 	}
 
-	return tx_ops->send_rtt_peer_meas_cancel(psoc, req_id);
+	return tx_ops->send_rtt_peer_meas_cancel(psoc, req_id, vdev_id);
 }
 
 QDF_STATUS wifi_pos_register_osif_callbacks(struct wifi_pos_osif_ops *ops)

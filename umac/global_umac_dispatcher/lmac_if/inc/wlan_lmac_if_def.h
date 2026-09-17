@@ -1127,7 +1127,8 @@ struct wlan_lmac_if_wifi_pos_tx_ops {
 			struct wmi_rtt_peer_meas_req_cmd_params *params);
 	QDF_STATUS (*send_rtt_peer_meas_cancel)(
 			struct wlan_objmgr_psoc *psoc,
-			uint32_t req_id);
+			uint32_t req_id,
+			uint32_t vdev_id);
 };
 #endif
 

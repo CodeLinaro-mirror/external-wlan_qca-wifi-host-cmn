@@ -4176,11 +4176,14 @@ wmi_send_rtt_pasn_deauth_cmd(wmi_unified_t wmi, struct qdf_mac_addr *peer_mac);
  * wmi_send_rtt_peer_meas_cancel_cmd - Send RTT peer measurement cancel command
  * @wmi: WMI handle
  * @req_id: request identifier to cancel
+ * @vdev_id: vdev ID; set to NMI vdev_id for NAN ranging cancellation so FW
+ *           can distinguish NAN vdev ranging from non-NAN vdev ranging
  *
  * Return: QDF_STATUS
  */
 QDF_STATUS
-wmi_send_rtt_peer_meas_cancel_cmd(wmi_unified_t wmi, uint32_t req_id);
+wmi_send_rtt_peer_meas_cancel_cmd(wmi_unified_t wmi, uint32_t req_id,
+				  uint32_t vdev_id);
 
 /**
  * wmi_send_rtt_peer_meas_req_cmd - Send RTT peer measurement request command

@@ -21392,7 +21392,8 @@ send_rtt_pasn_deauth_cmd_tlv(wmi_unified_t wmi_handle,
 
 #if defined(WLAN_FEATURE_RTT_11AZ_SUPPORT)
 static QDF_STATUS
-send_rtt_peer_meas_cancel_cmd_tlv(wmi_unified_t wmi_handle, uint32_t req_id)
+send_rtt_peer_meas_cancel_cmd_tlv(wmi_unified_t wmi_handle, uint32_t req_id,
+				  uint32_t vdev_id)
 {
 	QDF_STATUS status;
 	wmi_buf_t buf;
@@ -21413,6 +21414,9 @@ send_rtt_peer_meas_cancel_cmd_tlv(wmi_unified_t wmi_handle, uint32_t req_id)
 		       WMITLV_GET_STRUCT_TLVLEN(
 		       wmi_rtt_peer_meas_cancel_meas_cmd_fix_param));
 	fixed_param->req_id = req_id;
+	/* ToDo: WMI interface for vdev_id is not merged yet
+	 * fixed_param->vdev_id = vdev_id;
+	 */
 
 	wmi_mtrace(WMI_RTT_PEER_MEAS_CANCEL_CMDID, 0, req_id);
 	status = wmi_unified_cmd_send(wmi_handle, buf, len,
@@ -21425,6 +21429,25 @@ send_rtt_peer_meas_cancel_cmd_tlv(wmi_unified_t wmi_handle, uint32_t req_id)
 
 	return status;
 }
+
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+static void
+wmi_rtt_set_nan_peer_params(wmi_rtt_peer_meas_req_peer_info *peer_info,
+			    struct wmi_rtt_peer_meas_req_cmd_params *params,
+			    uint32_t i)
+{
+	WMI_RTT_PEER_MEAS_REQ_FLAG_NAN_REQUEST_SET(peer_info[i].request_flag,
+						   params->peers[i].nan_request);
+	peer_info[i].ranging_interval_ms = params->peers[i].ranging_interval_ms;
+}
+#else
+static inline void
+wmi_rtt_set_nan_peer_params(wmi_rtt_peer_meas_req_peer_info *peer_info,
+			    struct wmi_rtt_peer_meas_req_cmd_params *params,
+			    uint32_t i)
+{
+}
+#endif /* CFG80211_NAN_RANGING_SUPPORTED */
 
 static QDF_STATUS
 send_rtt_peer_meas_req_cmd_tlv(wmi_unified_t wmi_handle,
@@ -21494,6 +21517,7 @@ send_rtt_peer_meas_req_cmd_tlv(wmi_unified_t wmi_handle,
 							     params->peers[i].report_ap_tsf);
 		WMI_RTT_PEER_MEAS_REQ_FLAG_PD_REQUEST_SET(peer_info[i].request_flag,
 							  params->peers[i].pd_request);
+		wmi_rtt_set_nan_peer_params(peer_info, params, i);
 
 		peer_info[i].preamble = params->peers[i].preamble;
 

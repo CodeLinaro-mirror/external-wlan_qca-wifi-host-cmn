@@ -3071,12 +3071,13 @@ wmi_send_rtt_pasn_deauth_cmd(wmi_unified_t wmi, struct qdf_mac_addr *peer_mac)
 
 #if defined(WLAN_FEATURE_RTT_11AZ_SUPPORT)
 QDF_STATUS
-wmi_send_rtt_peer_meas_cancel_cmd(wmi_unified_t wmi, uint32_t req_id)
+wmi_send_rtt_peer_meas_cancel_cmd(wmi_unified_t wmi, uint32_t req_id,
+				  uint32_t vdev_id)
 {
 	if (!wmi || !wmi->ops->send_rtt_peer_meas_cancel_cmd)
 		return QDF_STATUS_E_FAILURE;
 
-	return wmi->ops->send_rtt_peer_meas_cancel_cmd(wmi, req_id);
+	return wmi->ops->send_rtt_peer_meas_cancel_cmd(wmi, req_id, vdev_id);
 }
 
 QDF_STATUS

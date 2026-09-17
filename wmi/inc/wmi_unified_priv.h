@@ -3061,7 +3061,8 @@ QDF_STATUS (*send_rtt_pasn_deauth_cmd)(wmi_unified_t wmi_handle,
 
 #if defined(WLAN_FEATURE_RTT_11AZ_SUPPORT)
 QDF_STATUS (*send_rtt_peer_meas_cancel_cmd)(wmi_unified_t wmi_handle,
-					    uint32_t req_id);
+					    uint32_t req_id,
+					    uint32_t vdev_id);
 
 QDF_STATUS (*send_rtt_peer_meas_req_cmd)(wmi_unified_t wmi_handle,
 					 struct wmi_rtt_peer_meas_req_cmd_params *params);
