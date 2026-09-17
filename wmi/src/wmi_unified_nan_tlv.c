@@ -470,6 +470,20 @@ static QDF_STATUS send_nan_stop_req_cmd_tlv(wmi_unified_t wmi_handle,
 	return ret;
 }
 
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+static void
+update_nan_ranging_flag(wmi_nan_ctrl_config_param *ctrl_cfg,
+			struct nan_enable_req *nan_req)
+{
+	ctrl_cfg->enable_ranging = nan_req->nan_conf.ranging_enabled;
+}
+#else
+static inline void
+update_nan_ranging_flag(wmi_nan_ctrl_config_param *ctrl_cfg,
+			struct nan_enable_req *nan_req)
+{}
+#endif
+
 /**
  * send_nan_start_req_cmd_tlv() - to send nan start request to target
  * @wmi_handle: wmi handle
@@ -531,6 +545,8 @@ static QDF_STATUS send_nan_start_req_cmd_tlv(wmi_unified_t wmi_handle,
 	ctrl_cfg->supp_disc_bands = nan_req->nan_conf.bands & 0x3;
 	ctrl_cfg->warmup_timer_value = nan_req->warmup_timer_value;
 	wmi_debug("warmup_timer_value value is %u in WMI_NAN_ENABLE_CMDID", ctrl_cfg->warmup_timer_value);
+
+	update_nan_ranging_flag(ctrl_cfg, nan_req);
 
 	buf_ptr += sizeof(wmi_nan_ctrl_config_param);
 
