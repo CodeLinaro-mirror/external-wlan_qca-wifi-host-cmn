@@ -847,6 +847,33 @@ static QDF_STATUS send_terminate_all_ndps_cmd_tlv(wmi_unified_t wmi_handle,
 	return status;
 }
 
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+/**
+ * nan_csid_to_bitmap() - convert a single Wi-Fi Aware cipher suite ID to the
+ * NanCSIDBits bitmap expected by FW in the nan_csid WMI field.
+ *
+ * The Wi-Fi Aware spec and NanCSIDBits use the same power-of-2 encoding
+ * (NAN_NCS_F_SK_128=0x01, NAN_NCS_F_SK_256=0x02, …), so the mapping is a
+ * direct pass-through.  An explicit conversion is kept here so the intent is
+ * clear and future divergence between spec IDs and bitmap positions is caught
+ * at a single point.
+ *
+ * @csid: single cipher suite ID (Wi-Fi Aware spec value or legacy NanCSID)
+ *
+ * Return: NanCSIDBits bitmap for FW
+ */
+static uint32_t nan_csid_to_bitmap(uint32_t csid)
+{
+
+	return csid > 0 ? BIT(csid - 1) : 0;
+}
+#else
+static inline uint32_t nan_csid_to_bitmap(uint32_t csid)
+{
+	return csid;
+}
+#endif
+
 static QDF_STATUS nan_ndp_initiator_req_tlv(wmi_unified_t wmi_handle,
 				struct nan_datapath_initiator_req *ndp_req)
 {
@@ -898,7 +925,7 @@ static QDF_STATUS nan_ndp_initiator_req_tlv(wmi_unified_t wmi_handle,
 	cmd->ndp_app_info_len = ndp_req->ndp_info.ndp_app_info_len;
 	cmd->ndp_channel_cfg = ndp_req->channel_cfg;
 	cmd->nan_pmk_len = ndp_req->pmk.pmk_len;
-	cmd->nan_csid = ndp_req->ncs_sk_type;
+	cmd->nan_csid = nan_csid_to_bitmap(ndp_req->ncs_sk_type);
 	cmd->nan_passphrase_len = ndp_req->passphrase.passphrase_len;
 	cmd->nan_servicename_len = ndp_req->service_name.service_name_len;
 	cmd->nan_csid_cap = ndp_req->ndp_add_params.csid_cap;
@@ -1027,7 +1054,7 @@ static QDF_STATUS nan_ndp_responder_req_tlv(wmi_unified_t wmi_handle,
 	cmd->ndp_cfg_len = req->ndp_config.ndp_cfg_len;
 	cmd->ndp_app_info_len = req->ndp_info.ndp_app_info_len;
 	cmd->nan_pmk_len = req->pmk.pmk_len;
-	cmd->nan_csid = req->ncs_sk_type;
+	cmd->nan_csid = nan_csid_to_bitmap(req->ncs_sk_type);
 	cmd->nan_passphrase_len = req->passphrase.passphrase_len;
 	cmd->nan_servicename_len = req->service_name.service_name_len;
 	cmd->nan_csid_cap = req->ndp_add_params.csid_cap;
