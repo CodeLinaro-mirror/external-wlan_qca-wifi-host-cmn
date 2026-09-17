@@ -1668,6 +1668,54 @@ osif_rtt_populate_rate_info(struct rate_info *rate, uint32_t preamble,
 	}
 }
 
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+static void
+os_if_wifi_pos_set_pmsr_request_ids(struct cfg80211_pmsr_request *request,
+				    struct hdd_adapter *req_adapter)
+{
+	request->cookie = req_adapter->pmsr_req.cookie;
+	request->nl_portid = req_adapter->pmsr_req.nl_port_id;
+}
+
+/**
+ * os_if_wifi_pos_get_result_adapter() - Return adapter for PMSR result delivery
+ * @hdd_ctx: HDD context
+ * @vdev_opmode: opmode of the vdev that produced the ranging result
+ *
+ * NAN ranging results are reported against the NAN vdev, so the cookie and
+ * nl_portid must be read from the NAN adapter. All other results use the PD
+ * adapter as usual.
+ *
+ * Return: adapter pointer, or NULL if no matching adapter is found
+ */
+static inline struct hdd_adapter *
+os_if_wifi_pos_get_result_adapter(struct hdd_context *hdd_ctx,
+				  uint32_t req_id)
+{
+	struct hdd_adapter *adapter;
+
+	adapter = hdd_get_adapter(hdd_ctx, QDF_NAN_DISC_MODE);
+	if (adapter && adapter->pmsr_req.is_valid &&
+	    adapter->pmsr_req.req_id == req_id)
+		 return adapter;
+
+	return hdd_get_adapter(hdd_ctx, QDF_PD_MODE);
+}
+#else
+static inline struct hdd_adapter *
+os_if_wifi_pos_get_result_adapter(struct hdd_context *hdd_ctx,
+				  uint32_t req_id)
+{
+	return hdd_get_adapter(hdd_ctx, QDF_PD_MODE);
+}
+
+static inline void
+os_if_wifi_pos_set_pmsr_request_ids(struct cfg80211_pmsr_request *request,
+				    struct hdd_adapter *req_adapter)
+{
+}
+#endif /* CFG80211_NAN_RANGING_SUPPORTED */
+
 QDF_STATUS
 os_if_wifi_pos_send_rtt_peer_meas_result(struct wlan_objmgr_psoc *psoc,
 					 struct wifi_pos_peer_meas_report *report)
@@ -1678,6 +1726,9 @@ os_if_wifi_pos_send_rtt_peer_meas_result(struct wlan_objmgr_psoc *psoc,
 	struct cfg80211_pmsr_result pmsr_result;
 	struct cfg80211_pmsr_request request = {0};
 	struct osif_wifi_pos_legacy_ops *legacy_cb;
+	struct hdd_context *hdd_ctx;
+	struct hdd_adapter *req_adapter;
+	enum QDF_OPMODE vdev_opmode;
 	struct wiphy *wiphy;
 	bool req_cleared = false;
 	uint8_t i;
@@ -1702,19 +1753,32 @@ os_if_wifi_pos_send_rtt_peer_meas_result(struct wlan_objmgr_psoc *psoc,
 	}
 
 	wiphy = osif_priv->wdev->wiphy;
-	wlan_objmgr_vdev_release_ref(vdev, WLAN_WIFI_POS_CORE_ID);
+	hdd_ctx = wiphy_priv(wiphy);
 
 	legacy_cb = osif_wifi_pos_get_legacy_cb();
 	if (!legacy_cb || !legacy_cb->get_pmsr_req_legacy_cb) {
 		osif_err("legacy callback is not registered");
 		return QDF_STATUS_E_FAILURE;
 	}
+	/*
+	 * Save opmode before releasing the vdev ref so we can select the
+	 * correct adapter (NAN vs PD) for result delivery below.
+	 */
+	vdev_opmode = wlan_vdev_mlme_get_opmode(vdev);
+	wlan_objmgr_vdev_release_ref(vdev, WLAN_WIFI_POS_CORE_ID);
 
-	wdev = legacy_cb->get_pmsr_req_legacy_cb(wiphy, &request);
-	if (!wdev) {
-		osif_debug("No active pmsr_req; result event arrived after session teardown");
+	/*
+	 * NAN ranging results are delivered on the NAN adapter's wdev.
+	 * PD/infra results use the PD adapter as before.
+	 */
+	req_adapter = os_if_wifi_pos_get_result_adapter(hdd_ctx, report->req_id);
+	if (!req_adapter) {
+		osif_err("No adapter found for PMSR result delivery (opmode %d)",
+			 vdev_opmode);
 		return QDF_STATUS_E_FAILURE;
 	}
+	wdev = &req_adapter->wdev;
+	os_if_wifi_pos_set_pmsr_request_ids(&request, req_adapter);
 
 	for (i = 0; i < report->num_peers; i++) {
 		struct wifi_pos_peer_meas_result *res = &report->peer_result[i];
