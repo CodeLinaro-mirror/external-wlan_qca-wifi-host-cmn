@@ -21433,14 +21433,6 @@ send_rtt_peer_meas_cancel_cmd_tlv(wmi_unified_t wmi_handle, uint32_t req_id,
 
 #ifdef CFG80211_NAN_RANGING_SUPPORTED
 static void
-wmi_rtt_set_nan_peer_params(wmi_rtt_peer_meas_req_peer_info *peer_info,
-			    struct wmi_rtt_peer_meas_req_cmd_params *params,
-			    uint32_t i)
-{
-	peer_info[i].ranging_interval_ms = params->peers[i].ranging_interval_ms;
-}
-
-static void
 update_rtt_peer_meas_nan_vdev_type(
 	wmi_rtt_peer_meas_req_peer_info *peer_info_entry,
 	struct wmi_rtt_peer_meas_req_peer_params *peer_param)
@@ -21455,12 +21447,6 @@ update_rtt_peer_meas_nan_vdev_type(
 	}
 }
 #else
-static inline void
-wmi_rtt_set_nan_peer_params(wmi_rtt_peer_meas_req_peer_info *peer_info,
-			    struct wmi_rtt_peer_meas_req_cmd_params *params,
-			    uint32_t i)
-{
-}
 
 static inline void
 update_rtt_peer_meas_nan_vdev_type(
@@ -21537,7 +21523,6 @@ send_rtt_peer_meas_req_cmd_tlv(wmi_unified_t wmi_handle,
 							     params->peers[i].report_ap_tsf);
 		WMI_RTT_PEER_MEAS_REQ_FLAG_PD_REQUEST_SET(peer_info[i].request_flag,
 							  params->peers[i].pd_request);
-		wmi_rtt_set_nan_peer_params(peer_info, params, i);
 
 		peer_info[i].preamble = params->peers[i].preamble;
 

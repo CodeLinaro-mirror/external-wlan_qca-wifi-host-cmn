@@ -37,6 +37,7 @@
 #include "wlan_osif_priv.h"
 #include "wlan_nl_to_crypto_params.h"
 #include "wlan_crypto_global_api.h"
+#include "wlan_hdd_main.h"
 #ifdef ENABLE_CFG80211_BACKPORTS_MLO
 #include "osif_cm_util.h"
 #endif
@@ -51,6 +52,7 @@
 #endif
 #include "wlan_osif_request_manager.h"
 #include "wmi_unified_param.h"
+
 
 #ifdef CNSS_GENL
 #define WLAN_CLD80211_MAX_SIZE SKB_WITH_OVERHEAD(8192UL)
