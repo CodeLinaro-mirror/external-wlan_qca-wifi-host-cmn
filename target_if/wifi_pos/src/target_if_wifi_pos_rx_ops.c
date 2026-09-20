@@ -381,7 +381,7 @@ int target_if_wifi_pos_rtt_peer_meas_report_ev_handler(ol_scn_t scn,
 	}
 
 	if (target_if_wifi_pos_route_nan_ranging_report(psoc, rx_ops, report))
-		wifi_pos_debug("nan ranging report not updated");
+		return 0;
 
 	if (!rx_ops->wifi_pos_rtt_peer_meas_report_cb) {
 		wifi_pos_err("rx_ops_cb is null");
