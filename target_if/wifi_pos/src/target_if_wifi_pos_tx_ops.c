@@ -239,7 +239,8 @@ target_if_wifi_pos_send_rtt_peer_meas_req(
 static inline QDF_STATUS
 target_if_wifi_pos_send_rtt_peer_meas_cancel(
 		struct wlan_objmgr_psoc *psoc,
-		uint32_t req_id)
+		uint32_t req_id,
+		uint32_t vdev_id)
 {
 	return QDF_STATUS_E_NOSUPPORT;
 }
