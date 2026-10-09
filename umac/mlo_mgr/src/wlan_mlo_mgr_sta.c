@@ -1050,6 +1050,23 @@ mlo_prepare_and_send_connect(struct wlan_objmgr_vdev *vdev,
 	 * It will be set based on partner scan cache entry
 	 */
 	req.crypto.auth_type = 0;
+#ifdef WLAN_FEATURE_11BI_SECURITY
+       /*
+        * Re-apply EPPKE auth expansion for the partner link. The reset above
+        * wipes the EPPKE bit injected by osif_cm_expand_auth_for_eppke() on
+        * the assoc vdev. Without it, lim_is_11bi_auth_mode() returns false
+        * for the partner link, causing a 2-byte RSNXE and is_auth_required=1
+        * which triggers an unnecessary upper-layer auth / deauth.
+        */
+	{
+		struct wlan_objmgr_vdev *assoc_vdev =
+			mlo_get_assoc_link_vdev(mlo_dev_ctx);
+
+		if (assoc_vdev && wlan_vdev_is_eppke_allowed(assoc_vdev))
+			QDF_SET_PARAM(req.crypto.auth_type,
+				      WLAN_CRYPTO_AUTH_EPPKE);
+	}
+#endif
 
 	wlan_cm_start_connect(vdev, &req);
 	wlan_cm_free_connect_req_param(&req);
