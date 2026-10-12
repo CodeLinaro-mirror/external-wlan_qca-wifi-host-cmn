@@ -243,6 +243,21 @@ static u32 wlan_wifi_pos_fw_preamble_bitmap_to_nl(u32 fw_preamble_bitmap)
  * Cleanup: wlan_wifi_pos_cfg80211_free_wiphy_pmsr_capa() clears the pointer.
  */
 
+#ifdef CFG80211_NAN_RANGING_SUPPORTED
+static inline void
+wlan_wifi_pos_set_pmsr_nan_support(struct cfg80211_pmsr_capabilities *pmsr,
+				   struct wlan_objmgr_psoc *psoc)
+{
+	pmsr->ftm.type.nan_support = nan_is_fw_support_ranging_offload(psoc);
+}
+#else
+static inline void
+wlan_wifi_pos_set_pmsr_nan_support(struct cfg80211_pmsr_capabilities *pmsr,
+				   struct wlan_objmgr_psoc *psoc)
+{
+}
+#endif
+
 static void
 wlan_wifi_pos_cfg80211_set_wiphy_pmsr_capa(struct wiphy *wiphy,
 					   struct wlan_objmgr_psoc *psoc)
@@ -291,7 +306,7 @@ wlan_wifi_pos_cfg80211_set_wiphy_pmsr_capa(struct wiphy *wiphy,
 	pmsr->ftm.type.pd_support =
 		!!(fw->support_flag & WLAN_SUPPORT_FLAG_PD_SUPPORT);
 	pmsr->ftm.type.infra_support = 1;
-	pmsr->ftm.type.nan_support = nan_is_fw_support_ranging_offload(psoc);
+	wlan_wifi_pos_set_pmsr_nan_support(pmsr, psoc);
 	pmsr->ftm.concurrent_ista_rsta_support =
 		!!(fw->support_flag & WLAN_SUPPORT_FLAG_PD_CONCURRENT_ISTA_RSTA);
 
