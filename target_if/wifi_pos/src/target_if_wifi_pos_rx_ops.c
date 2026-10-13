@@ -313,6 +313,10 @@ target_if_wifi_pos_route_nan_ranging_report(
 	}
 
 	if (opmode == QDF_NAN_DISC_MODE) {
+		wifi_pos_notice("__DEBUG__: RTT report vdev_id %u is NAN disc vdev, routing to NAN (nan cb %s)",
+				report->vdev_id,
+				rx_ops->wifi_pos_nan_ranging_report_cb ?
+				"registered" : "NOT registered");
 		if (rx_ops->wifi_pos_nan_ranging_report_cb)
 			rx_ops->wifi_pos_nan_ranging_report_cb(psoc, report);
 		wlan_objmgr_psoc_release_ref(psoc, WLAN_WIFI_POS_TGT_IF_ID);
@@ -379,6 +383,10 @@ int target_if_wifi_pos_rtt_peer_meas_report_ev_handler(ol_scn_t scn,
 		qdf_mem_free(report);
 		return -EINVAL;
 	}
+
+	wifi_pos_notice("__DEBUG__: RTT peer meas report event: vdev_id %u req_id %u num_peers %u complete_flag %u",
+			report->vdev_id, report->req_id, report->num_peers,
+			report->result_complete_flag);
 
 	if (target_if_wifi_pos_route_nan_ranging_report(psoc, rx_ops, report))
 		return 0;

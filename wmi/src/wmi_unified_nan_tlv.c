@@ -476,12 +476,16 @@ update_nan_ranging_flag(wmi_nan_ctrl_config_param *ctrl_cfg,
 			struct nan_enable_req *nan_req)
 {
 	ctrl_cfg->enable_ranging = nan_req->nan_conf.ranging_enabled;
+	wmi_info("__DEBUG__: WMI_NAN_ENABLE_CMDID enable_ranging %u",
+		 ctrl_cfg->enable_ranging);
 }
 #else
 static inline void
 update_nan_ranging_flag(wmi_nan_ctrl_config_param *ctrl_cfg,
 			struct nan_enable_req *nan_req)
-{}
+{
+	wmi_info("__DEBUG__: CFG80211_NAN_RANGING_SUPPORTED not built, WMI_NAN_ENABLE_CMDID without ranging");
+}
 #endif
 
 /**

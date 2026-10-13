@@ -1779,6 +1779,9 @@ os_if_wifi_pos_send_rtt_peer_meas_result(struct wlan_objmgr_psoc *psoc,
 			 vdev_opmode);
 		return QDF_STATUS_E_FAILURE;
 	}
+	osif_info("__DEBUG__: PMSR result delivery: vdev_id %u req_id %u vdev_opmode %d adapter opmode %d",
+		  report->vdev_id, report->req_id, vdev_opmode,
+		  req_adapter->device_mode);
 	wdev = &req_adapter->wdev;
 	os_if_wifi_pos_set_pmsr_request_ids(&request, req_adapter);
 

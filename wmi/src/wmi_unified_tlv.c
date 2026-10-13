@@ -21430,6 +21430,8 @@ send_rtt_peer_meas_cancel_cmd_tlv(wmi_unified_t wmi_handle, uint32_t req_id,
 	/* ToDo: WMI interface for vdev_id is not merged yet
 	 * fixed_param->vdev_id = vdev_id;
 	 */
+	wmi_info("__DEBUG__: WMI_RTT_PEER_MEAS_CANCEL_CMDID req_id %u (vdev_id %u not sent to FW)",
+		 req_id, vdev_id);
 
 	wmi_mtrace(WMI_RTT_PEER_MEAS_CANCEL_CMDID, 0, req_id);
 	status = wmi_unified_cmd_send(wmi_handle, buf, len,
@@ -21588,6 +21590,10 @@ send_rtt_peer_meas_req_cmd_tlv(wmi_unified_t wmi_handle,
 		/* ToDo: WMI interface for NAN min_delta_ftm is not merged yet
 		 * (params->peers[i].min_delta_ftm)
 		 */
+		wmi_info("__DEBUG__: RTT peer[%u] nan_request %d pd_request %d min_delta_ftm %u (not sent to FW) params 0x%x",
+			 i, params->peers[i].nan_request,
+			 params->peers[i].pd_request,
+			 params->peers[i].min_delta_ftm, peer_info[i].params);
 
 		wmi_err("peer[%u]: dest_mac="QDF_MAC_ADDR_FMT" mhz=%u freq1=%u freq2=%u phymode:%d req_flag=0x%x preamble=0x%x ctrl_flag=0x%x burst_per=%u burst_info=0x%x min_time=%u max_time=%u avail_sub_elem=0x%x",
 			i, QDF_MAC_ADDR_REF(params->peers[i].dest_mac),
