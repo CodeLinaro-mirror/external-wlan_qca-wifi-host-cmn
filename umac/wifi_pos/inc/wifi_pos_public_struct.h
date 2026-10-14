@@ -390,6 +390,8 @@ struct wlan_wifi_pos_peer_priv_obj {
  * @burst_duration: Burst duration
  * @ftms_per_burst: FTMs per burst
  * @ftmr_retries: FTMR retries
+ * @min_delta_ftm: NAN Min Delta FTM in units of 100 us, 0 means no preference;
+ *                 valid only when @nan_request is set
  * @min_time_between_measurements: Min time between measurements (100 us units)
  * @max_time_between_measurements: Max time between measurements (10 ms units)
  * @nominal_time: Nominal time for Availability Window
@@ -424,6 +426,7 @@ struct wmi_rtt_peer_meas_req_peer_params {
 	uint8_t burst_duration;
 	uint8_t ftms_per_burst;
 	uint8_t ftmr_retries;
+	uint8_t min_delta_ftm;
 	uint32_t min_time_between_measurements;
 	uint32_t max_time_between_measurements;
 	uint16_t nominal_time;

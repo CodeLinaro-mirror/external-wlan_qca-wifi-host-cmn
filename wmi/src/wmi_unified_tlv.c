@@ -21573,6 +21573,9 @@ send_rtt_peer_meas_req_cmd_tlv(wmi_unified_t wmi_handle,
 		WMI_RTT_PEER_MEAS_REQ_AW_SUB_ELEM_AW_DURATION_SET(peer_info[i].availibility_sub_elem,
 								  params->peers[i].aw_duration);
 		update_rtt_peer_meas_nan_vdev_type(&peer_info[i], &params->peers[i]);
+		/* ToDo: WMI interface for NAN min_delta_ftm is not merged yet
+		 * (params->peers[i].min_delta_ftm)
+		 */
 
 		wmi_err("peer[%u]: dest_mac="QDF_MAC_ADDR_FMT" mhz=%u freq1=%u freq2=%u phymode:%d req_flag=0x%x preamble=0x%x ctrl_flag=0x%x burst_per=%u burst_info=0x%x min_time=%u max_time=%u avail_sub_elem=0x%x",
 			i, QDF_MAC_ADDR_REF(params->peers[i].dest_mac),
