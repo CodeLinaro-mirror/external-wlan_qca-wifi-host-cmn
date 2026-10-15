@@ -70,7 +70,8 @@ wlan_wifi_pos_cfg80211_set_auth_deauth_random_ta_flag(
 }
 #endif
 
-#ifdef CNSS_GENL
+#if defined(CNSS_GENL) || (defined(CFG80211_NAN_RANGING_SUPPORTED) && \
+	defined(FEATURE_WLAN_SUPPORT_NAN_STANDARD_MODE))
 /**
  * wlan_wifi_pos_get_rsta_11az_ranging_cap() - API to read user configured RSTA
  * 11az ranging capability.
