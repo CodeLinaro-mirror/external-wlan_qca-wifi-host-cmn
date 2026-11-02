@@ -5920,6 +5920,7 @@ typedef enum {
 	wmi_nan_local_schedule_cnf_event_id,
 	wmi_nan_peer_schedule_cnf_event_id,
 	wmi_nan_peer_params_cnf_event_id,
+	wmi_nan_local_ulw_notif_event_id,
 #endif
 	wmi_events_max,
 } wmi_conv_event_id;

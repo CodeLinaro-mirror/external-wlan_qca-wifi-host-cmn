@@ -26164,6 +26164,8 @@ static void populate_tlv_events_id(WMI_EVT_ID *event_ids)
 			WMI_NAN_PEER_PARAMS_CNF_EVENTID;
 	event_ids[wmi_nan_dfs_channel_availability_ind_event_id] =
 				WMI_NAN_DFS_CHANNEL_AVAILABILITY_IND_EVENTID;
+	event_ids[wmi_nan_local_ulw_notif_event_id] =
+				WMI_NAN_LOCAL_ULW_NOTIF_EVENTID;
 #endif
 }
 

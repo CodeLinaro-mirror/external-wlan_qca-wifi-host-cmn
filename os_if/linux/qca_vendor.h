@@ -11944,10 +11944,51 @@ enum qca_wlan_vendor_attr_wifi_test_config {
 	 */
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_NAN_DELAY_AVAIL_UPDATE = 85,
 
+	/* Nested attribute containing the NAN ULW test configuration. */
+	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_NAN_ULW_CONFIG = 86,
+
 	/* keep last */
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_AFTER_LAST,
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_MAX =
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_AFTER_LAST - 1,
+};
+
+/**
+ * enum qca_wlan_vendor_attr_nan_ulw_config - NAN ULW configuration children
+ *
+ * These attributes are nested within
+ * QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_NAN_ULW_CONFIG.
+ */
+enum qca_wlan_vendor_attr_nan_ulw_config {
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_INVALID = 0,
+
+	/* Flag to trigger a NAN ULW Schedule Update Notification. */
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_ULW_CONTROL = 1,
+
+	/* 8-bit channel availability value: 0 or 1. Omit to suppress
+	 * the ULW Control field in the generated ULW.
+	 */
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_CHANNEL_AVAILABILITY = 2,
+
+	/* 32-bit unsigned ULW duration and period in microseconds. */
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_DURATION = 3,
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_PERIOD = 4,
+
+	/* 8-bit unsigned ULW count-down value. */
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_COUNTDOWN = 5,
+
+	/* 32-bit unsigned TSF start-time offset in microseconds. */
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_TSF_OFFSET = 6,
+
+	/* 32-bit unsigned negotiated NDP channel center frequency in MHz
+	 * (optional).
+	 */
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_NDP_CHANNEL_FREQ = 7,
+
+	/* keep last */
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_AFTER_LAST,
+	QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_MAX =
+		QCA_WLAN_VENDOR_ATTR_NAN_ULW_CONFIG_AFTER_LAST - 1,
 };
 
 /**

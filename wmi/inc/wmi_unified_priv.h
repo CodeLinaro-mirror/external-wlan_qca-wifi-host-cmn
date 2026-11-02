@@ -2682,6 +2682,9 @@ QDF_STATUS (*extract_nan_cluster_event)(wmi_unified_t wmi_handle, uint8_t *data,
 QDF_STATUS (*extract_nan_dfs_channel_availability_ind)(
 		wmi_unified_t wmi_handle, uint8_t *data,
 		struct nan_dfs_channel_availability_ind *evt);
+QDF_STATUS (*extract_nan_local_ulw_notif)(
+		wmi_unified_t wmi_handle, uint8_t *data,
+		struct nan_local_ulw_notif *evt);
 #endif
 #if defined(WLAN_FEATURE_NAN) && defined(FEATURE_WLAN_SUPPORT_NAN_OFFLOAD_MODE)
 QDF_STATUS (*send_add_nan_func_cmd)(wmi_unified_t wmi_handle,

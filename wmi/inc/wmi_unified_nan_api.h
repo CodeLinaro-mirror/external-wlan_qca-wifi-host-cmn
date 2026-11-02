@@ -460,5 +460,17 @@ wmi_extract_nan_dfs_channel_availability_ind(
 	wmi_unified_t wmi_handle,
 	uint8_t *data,
 	struct nan_dfs_channel_availability_ind *event);
+
+/**
+ * wmi_extract_nan_local_ulw_notif() - Extract NAN local ULW notification event
+ * @wmi_handle: WMI handle
+ * @data: Event data buffer
+ * @event: Output event structure; @event->ulw points into @data
+ *
+ * Return: QDF_STATUS_SUCCESS on success, error code otherwise
+ */
+QDF_STATUS
+wmi_extract_nan_local_ulw_notif(wmi_unified_t wmi_handle, uint8_t *data,
+				struct nan_local_ulw_notif *event);
 #endif
 #endif /* _WMI_UNIFIED_NAN_API_H_ */

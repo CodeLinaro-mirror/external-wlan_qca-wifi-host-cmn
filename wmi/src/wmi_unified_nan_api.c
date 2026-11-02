@@ -319,6 +319,19 @@ wmi_extract_nan_dfs_channel_availability_ind(
 }
 
 QDF_STATUS
+wmi_extract_nan_local_ulw_notif(wmi_unified_t wmi_handle, uint8_t *data,
+				struct nan_local_ulw_notif *event)
+{
+	struct wmi_ops *ops = wmi_handle->ops;
+
+	if (ops->extract_nan_local_ulw_notif)
+		return ops->extract_nan_local_ulw_notif(wmi_handle, data,
+							event);
+
+	return QDF_STATUS_E_FAILURE;
+}
+
+QDF_STATUS
 wmi_extract_nan_disable_ind_event(wmi_unified_t wmi_handle, void *evt_buf,
 				  struct nan_event_params *temp_evt_params)
 {

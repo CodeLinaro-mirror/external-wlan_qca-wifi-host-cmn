@@ -687,27 +687,59 @@ send_nan_test_config_req_cmd_tlv(wmi_unified_t wmi_handle,
 				 struct nan_test_config_req *nan_req)
 {
 	wmi_nan_test_config_cmd_fixed_param *cmd;
+	wmi_nan_local_ulw_config *ulw_tlv;
+	struct nan_local_ulw_config *ulw = &nan_req->local_ulw;
 	wmi_buf_t buf;
+	uint8_t *buf_ptr;
 	QDF_STATUS ret;
-	uint32_t len;
+	uint32_t len, ulw_len = 0;
 
-	len = sizeof(*cmd);
+	if (nan_req->nan_test_conf_change_bitmap &
+	    NAN_TEST_CONF_CHANGE_LOCAL_ULW_CONFIG)
+		ulw_len = sizeof(wmi_nan_local_ulw_config);
+
+	len = sizeof(*cmd) + WMI_TLV_HDR_SIZE + ulw_len;
 	buf = wmi_buf_alloc(wmi_handle, len);
 	if (!buf)
 		return QDF_STATUS_E_NOMEM;
 
 	cmd = (wmi_nan_test_config_cmd_fixed_param *)wmi_buf_data(buf);
+	qdf_mem_zero(cmd, sizeof(*cmd));
 	WMITLV_SET_HDR(&cmd->tlv_header,
 		       WMITLV_TAG_STRUC_wmi_nan_test_config_cmd_fixed_param,
 		       WMITLV_GET_STRUCT_TLVLEN(
 					wmi_nan_test_config_cmd_fixed_param));
+	cmd->vdev_id = nan_req->vdev_id;
 	cmd->nan_test_conf_change_bitmap = nan_req->nan_test_conf_change_bitmap;
 	cmd->nan_dfs_delay_nan_avail_update =
 					nan_req->nan_dfs_delay_nan_avail_update;
 
-	wmi_debug("NAN test config: bitmap=0x%x dfs_delay=%u ms",
-		  cmd->nan_test_conf_change_bitmap,
-		  cmd->nan_dfs_delay_nan_avail_update);
+	buf_ptr = (uint8_t *)&cmd[1];
+	WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_STRUC, ulw_len);
+	if (ulw_len) {
+		ulw_tlv = (wmi_nan_local_ulw_config *)
+				(buf_ptr + WMI_TLV_HDR_SIZE);
+		WMITLV_SET_HDR(&ulw_tlv->tlv_header,
+			       WMITLV_TAG_STRUC_wmi_nan_local_ulw_config_param,
+			       WMITLV_GET_STRUCT_TLVLEN(
+					wmi_nan_local_ulw_config));
+		/* ulw_flags bit 0: OTA ULW Control (channel avail) present */
+		ulw_tlv->ulw_flags = 0;
+		WMI_SET_BITS(ulw_tlv->ulw_flags, 0, 1, ulw->chan_avail_valid);
+		ulw_tlv->channel_availability = ulw->chan_avail_valid ?
+						ulw->chan_avail : 0;
+		ulw_tlv->duration_us = ulw->duration;
+		ulw_tlv->period_us = ulw->period;
+		ulw_tlv->count_down = ulw->countdown;
+		ulw_tlv->tsf_offset_us = ulw->tsf_offset;
+		/* 0 means no NDP channel is specified */
+		ulw_tlv->ndp_channel_freq_mhz = ulw->ndp_chan_freq_valid ?
+						ulw->ndp_chan_freq : 0;
+	}
+
+	wmi_debug("NAN test config: vdev_id=%u bitmap=0x%x dfs_delay=%u ms ulw=%u",
+		  cmd->vdev_id, cmd->nan_test_conf_change_bitmap,
+		  cmd->nan_dfs_delay_nan_avail_update, !!ulw_len);
 
 	wmi_mtrace(WMI_NAN_TEST_CONFIG_CMDID, NO_SESSION, 0);
 	ret = wmi_unified_cmd_send(wmi_handle, buf, len,
@@ -2544,12 +2576,12 @@ static QDF_STATUS extract_nan_local_schedule_cnf_tlv(wmi_unified_t wmi_handle,
 static QDF_STATUS nan_peer_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 					    struct nan_peer_sched_params *req)
 {
-	uint16_t len;
+	uint32_t len;
 	wmi_buf_t buf;
 	uint8_t *tlv_ptr;
 	QDF_STATUS status;
 	wmi_nan_peer_schedule_cmd_fixed_param *cmd;
-	uint32_t schedule_len, channels_len;
+	uint32_t schedule_len, channels_len, ulw_len;
 	uint32_t vdev_id;
 	wmi_nan_channel *ch_tlv;
 	int i;
@@ -2565,10 +2597,11 @@ static QDF_STATUS nan_peer_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 	/* Schedule is uint8_t[512] = 512 bytes */
 	schedule_len = qdf_roundup(NAN_MAX_SCHEDULE_SLOTS * sizeof(uint8_t), 4);
 	channels_len = req->num_channels * sizeof(wmi_nan_channel);
+	ulw_len = qdf_roundup(req->ulw_size, 4);
 
 	/* Total length */
 	len = sizeof(*cmd) + WMI_TLV_HDR_SIZE + schedule_len +
-	      WMI_TLV_HDR_SIZE + channels_len;
+	      WMI_TLV_HDR_SIZE + channels_len + WMI_TLV_HDR_SIZE + ulw_len;
 
 	buf = wmi_buf_alloc(wmi_handle, len);
 	if (!buf)
@@ -2586,6 +2619,7 @@ static QDF_STATUS nan_peer_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 	cmd->schedule_chan_bitmap_len = NAN_MAX_SCHEDULE_SLOTS;
 	cmd->peer_committed_dw = req->committed_dw;
 	cmd->peer_max_chan_switch = req->max_chan_switch;
+	cmd->nan_ulw_attr_data_len = req->ulw_size;
 
 	tlv_ptr = (uint8_t *)&cmd[1];
 
@@ -2616,13 +2650,23 @@ static QDF_STATUS nan_peer_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 			  i, ch_tlv[i].chan_freq, ch_tlv[i].chan_width,
 			  ch_tlv[i].center_freq1,
 			  ch_tlv[i].center_freq2, ch_tlv[i].rx_nss);
-
-		tlv_ptr += sizeof(wmi_nan_channel);
-
 	}
 
-	wmi_debug("vdev_id=%d, peer_addr="QDF_MAC_ADDR_FMT,
-		  vdev_id, QDF_MAC_ADDR_REF(req->peer_addr.bytes));
+	/* Pack ULW attribute data (TLV header is present even if empty) */
+	tlv_ptr = (uint8_t *)ch_tlv + channels_len;
+	WMITLV_SET_HDR(tlv_ptr, WMITLV_TAG_ARRAY_BYTE, ulw_len);
+	if (req->ulw_size) {
+		qdf_mem_zero(&tlv_ptr[WMI_TLV_HDR_SIZE], ulw_len);
+		qdf_mem_copy(&tlv_ptr[WMI_TLV_HDR_SIZE], req->init_ulw,
+			     req->ulw_size);
+	}
+
+	wmi_debug("vdev_id=%d, peer_addr="QDF_MAC_ADDR_FMT" ulw_size=%u",
+		  vdev_id, QDF_MAC_ADDR_REF(req->peer_addr.bytes),
+		  req->ulw_size);
+	if (req->ulw_size)
+		QDF_TRACE_HEX_DUMP(QDF_MODULE_ID_WMI, QDF_TRACE_LEVEL_DEBUG,
+				   req->init_ulw, QDF_MIN(req->ulw_size, 16));
 
 	wmi_mtrace(WMI_NAN_PEER_SCHEDULE_CMDID, vdev_id, 0);
 	status = wmi_unified_cmd_send(wmi_handle, buf, len,
@@ -2656,6 +2700,51 @@ static QDF_STATUS extract_nan_peer_schedule_cnf_tlv(wmi_unified_t wmi_handle,
 
 	wmi_debug("WMI_NAN_PEER_SCHEDULE_CNF_EVENTID: vdev_id=%d, status=%d",
 		 fixed_params->vdev_id, rsp->status);
+
+	return QDF_STATUS_SUCCESS;
+}
+
+/**
+ * extract_nan_local_ulw_notif_tlv() - Extract NAN local ULW notification event
+ * @wmi_handle: WMI handle
+ * @evt_buf: Event data buffer
+ * @event: Output structure to fill; @event->ulw points into @evt_buf
+ *
+ * Return: QDF_STATUS_SUCCESS on success, error code otherwise
+ */
+static QDF_STATUS
+extract_nan_local_ulw_notif_tlv(wmi_unified_t wmi_handle, uint8_t *evt_buf,
+				struct nan_local_ulw_notif *event)
+{
+	WMI_NAN_LOCAL_ULW_NOTIF_EVENTID_param_tlvs *param_buf;
+	wmi_nan_local_ulw_notif_event_fixed_param *fixed_param;
+
+	if (!wmi_handle || !evt_buf || !event) {
+		wmi_err("Invalid parameters");
+		return QDF_STATUS_E_INVAL;
+	}
+
+	param_buf = (WMI_NAN_LOCAL_ULW_NOTIF_EVENTID_param_tlvs *)evt_buf;
+	fixed_param = param_buf->fixed_param;
+	if (!fixed_param) {
+		wmi_err("Invalid fixed_param");
+		return QDF_STATUS_E_INVAL;
+	}
+
+	if (!fixed_param->ulw_attr_data_len || !param_buf->ulw_attr_data ||
+	    fixed_param->ulw_attr_data_len > param_buf->num_ulw_attr_data) {
+		wmi_err("Invalid ULW data: len %u, tlv len %u",
+			fixed_param->ulw_attr_data_len,
+			param_buf->num_ulw_attr_data);
+		return QDF_STATUS_E_INVAL;
+	}
+
+	event->vdev_id = fixed_param->vdev_id;
+	event->ulw_len = fixed_param->ulw_attr_data_len;
+	event->ulw = param_buf->ulw_attr_data;
+
+	wmi_debug("NAN local ULW notif: vdev_id=%u ulw_len=%u",
+		  event->vdev_id, event->ulw_len);
 
 	return QDF_STATUS_SUCCESS;
 }
@@ -2827,6 +2916,7 @@ static void wmi_nan_attach_schedule_ops_tlv(struct wmi_ops *ops)
 	ops->send_nan_peer_params_cmd = nan_peer_params_cmd_tlv;
 	ops->extract_nan_peer_params_cnf = extract_nan_peer_params_cnf_tlv;
 	ops->extract_nan_dfs_channel_availability_ind = extract_nan_dfs_channel_availability_ind_tlv;
+	ops->extract_nan_local_ulw_notif = extract_nan_local_ulw_notif_tlv;
 }
 #else
 /**
