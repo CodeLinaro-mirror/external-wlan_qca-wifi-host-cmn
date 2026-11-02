@@ -713,6 +713,9 @@ send_nan_test_config_req_cmd_tlv(wmi_unified_t wmi_handle,
 	cmd->nan_test_conf_change_bitmap = nan_req->nan_test_conf_change_bitmap;
 	cmd->nan_dfs_delay_nan_avail_update =
 					nan_req->nan_dfs_delay_nan_avail_update;
+	cmd->cluster_start_time = nan_req->cluster_start_time;
+	cmd->random_factor = nan_req->random_factor;
+	cmd->master_pref_change_timeout = nan_req->mp_change_timeout;
 
 	buf_ptr = (uint8_t *)&cmd[1];
 	WMITLV_SET_HDR(buf_ptr, WMITLV_TAG_ARRAY_STRUC, ulw_len);
@@ -737,9 +740,10 @@ send_nan_test_config_req_cmd_tlv(wmi_unified_t wmi_handle,
 						ulw->ndp_chan_freq : 0;
 	}
 
-	wmi_debug("NAN test config: vdev_id=%u bitmap=0x%x dfs_delay=%u ms ulw=%u",
+	wmi_debug("NAN test config: vdev_id=%u bitmap=0x%x dfs_delay=%u ms cluster_start_time=%u random_factor=%u mp_change_timeout=%u ulw=%u",
 		  cmd->vdev_id, cmd->nan_test_conf_change_bitmap,
-		  cmd->nan_dfs_delay_nan_avail_update, !!ulw_len);
+		  cmd->nan_dfs_delay_nan_avail_update, cmd->cluster_start_time,
+		  cmd->random_factor, cmd->master_pref_change_timeout, !!ulw_len);
 
 	wmi_mtrace(WMI_NAN_TEST_CONFIG_CMDID, NO_SESSION, 0);
 	ret = wmi_unified_cmd_send(wmi_handle, buf, len,

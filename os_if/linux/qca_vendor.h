@@ -11947,6 +11947,23 @@ enum qca_wlan_vendor_attr_wifi_test_config {
 	/* Nested attribute containing the NAN ULW test configuration. */
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_NAN_ULW_CONFIG = 86,
 
+	/* 8-bit unsigned value to force the NAN Random Factor (0-255) used
+	 * in the Master Rank. This attribute is used for NAN certification
+	 * testing purposes.
+	 */
+	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_NAN_RANDOM_FACTOR = 87,
+
+	/* 32-bit unsigned value to configure the NAN cluster start time (TSF).
+	 * This attribute is used for NAN certification testing purposes.
+	 */
+	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_NAN_TSF = 88,
+
+	/* 32-bit unsigned value to configure the NAN master preference change
+	 * timeout. This attribute is used for NAN certification testing
+	 * purposes.
+	 */
+	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_NAN_MASTER_PREFERENCE_TIMEOUT = 89,
+
 	/* keep last */
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_AFTER_LAST,
 	QCA_WLAN_VENDOR_ATTR_WIFI_TEST_CONFIG_MAX =
