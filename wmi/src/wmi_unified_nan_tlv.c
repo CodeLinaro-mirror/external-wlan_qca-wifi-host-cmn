@@ -2577,6 +2577,53 @@ static QDF_STATUS extract_nan_local_schedule_cnf_tlv(wmi_unified_t wmi_handle,
 	return QDF_STATUS_SUCCESS;
 }
 
+/* Unscheduled slot, as in NL80211 and WMI_NAN_SCHED_NOT_AVAIL_SLOT */
+#define NAN_PEER_SCHED_SLOT_NOT_AVAIL 0xff
+
+/**
+ * nan_peer_sched_merge_maps() - Merge the peer maps into one schedule
+ * @req: NAN peer schedule parameters
+ * @schedule: output time slot to channel index mapping of
+ *	NAN_MAX_SCHEDULE_SLOTS entries
+ *
+ * WMI_NAN_PEER_SCHEDULE_CMDID carries a single mapping of time slots to the
+ * channel list, while cfg80211 provides one mapping per peer map. The maps
+ * use disjoint slots, as cfg80211 rejects overlapping maps on a single radio
+ * device, so they are combined slot by slot. Unused maps have map_id
+ * NAN_INVALID_MAP_ID and a zeroed schedule, and are skipped.
+ *
+ * Return: None
+ */
+static void nan_peer_sched_merge_maps(struct nan_peer_sched_params *req,
+				      uint8_t *schedule)
+{
+	uint8_t i, j, chan;
+
+	qdf_mem_set(schedule, NAN_MAX_SCHEDULE_SLOTS,
+		    NAN_PEER_SCHED_SLOT_NOT_AVAIL);
+
+	for (i = 0; i < NAN_MAX_PEER_MAPS; i++) {
+		if (req->maps[i].map_id == NAN_INVALID_MAP_ID)
+			continue;
+
+		for (j = 0; j < NAN_MAX_SCHEDULE_SLOTS; j++) {
+			chan = req->maps[i].schedule[j];
+			if (chan == NAN_PEER_SCHED_SLOT_NOT_AVAIL)
+				continue;
+			if (schedule[j] != NAN_PEER_SCHED_SLOT_NOT_AVAIL) {
+				wmi_err("Map %u slot %u already on chan %u",
+					req->maps[i].map_id, j, schedule[j]);
+				continue;
+			}
+			schedule[j] = chan;
+		}
+	}
+
+	wmi_debug("Merged peer schedule:");
+	QDF_TRACE_HEX_DUMP(QDF_MODULE_ID_WMI, QDF_TRACE_LEVEL_DEBUG,
+			   schedule, NAN_MAX_SCHEDULE_SLOTS);
+}
+
 static QDF_STATUS nan_peer_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 					    struct nan_peer_sched_params *req)
 {
@@ -2627,10 +2674,9 @@ static QDF_STATUS nan_peer_schedule_cmd_tlv(wmi_unified_t wmi_handle,
 
 	tlv_ptr = (uint8_t *)&cmd[1];
 
-	/* Pack schedule bitmap */
+	/* Pack schedule bitmap: all peer maps in one slot mapping */
 	WMITLV_SET_HDR(tlv_ptr, WMITLV_TAG_ARRAY_BYTE, schedule_len);
-	qdf_mem_copy(&tlv_ptr[WMI_TLV_HDR_SIZE], req->maps[0].schedule,
-		     NAN_MAX_SCHEDULE_SLOTS * sizeof(uint8_t));
+	nan_peer_sched_merge_maps(req, &tlv_ptr[WMI_TLV_HDR_SIZE]);
 	tlv_ptr += WMI_TLV_HDR_SIZE + schedule_len;
 
 	/* Pack channel list */
