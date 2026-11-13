@@ -239,6 +239,22 @@ QDF_STATUS target_if_crypto_set_key(struct wlan_objmgr_vdev *vdev,
 	}
 
 	params.key_cipher = wlan_crypto_cipher_to_wmi_cipher(req->cipher_type);
+
+	/* NAN BIGTK Fix */
+	if (wlan_vdev_mlme_get_opmode(vdev) == QDF_NAN_DISC_MODE &&
+	    !pairwise && req->keyix >= 4 && req->keyix <= 7) {
+		switch (req->cipher_type) {
+		case WLAN_CRYPTO_CIPHER_AES_CMAC:
+			params.key_cipher = WMI_CIPHER_BIP_CMAC_128;
+			break;
+		case WLAN_CRYPTO_CIPHER_AES_GMAC_256:
+			params.key_cipher = WMI_CIPHER_BIP_GMAC_256;
+			break;
+		default:
+			break;
+		}
+	}
+
 	sec_type = wlan_crypto_cipher_to_cdp_sec_type(req->cipher_type);
 	wlan_crypto_set_wapi_key(vdev, pairwise, req->cipher_type, &params);
 
@@ -268,6 +284,11 @@ QDF_STATUS target_if_crypto_set_key(struct wlan_objmgr_vdev *vdev,
 	qdf_mem_copy(&pn[0], &params.key_rsc_counter, sizeof(uint64_t));
 
 	if (peer_type == WLAN_PEER_RTT_PASN || peer_type == WLAN_PEER_GENERIC_PASN)
+		goto send_install_key;
+
+	/* NAN IGTK/BIGTK are PMF group keys, not DP peer keys. */
+	if (wlan_vdev_mlme_get_opmode(vdev) == QDF_NAN_DISC_MODE &&
+	    !pairwise && req->keyix >= 4 && req->keyix <= 7)
 		goto send_install_key;
 
 	cdp_set_pn_check(soc, vdev->vdev_objmgr.vdev_id, req->macaddr,

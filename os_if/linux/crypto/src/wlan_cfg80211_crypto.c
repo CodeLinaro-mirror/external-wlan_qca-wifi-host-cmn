@@ -99,14 +99,23 @@ void wlan_cfg80211_translate_key(struct wlan_objmgr_vdev *vdev,
 	if (key_type == WLAN_CRYPTO_KEY_TYPE_UNICAST) {
 		qdf_mem_copy(&crypto_key->macaddr, mac_addr, QDF_MAC_ADDR_SIZE);
 	} else {
+		/* NMI Peer PMF for BIGTK */
 		if ((vdev->vdev_mlme.vdev_opmode == QDF_STA_MODE) ||
-		    (vdev->vdev_mlme.vdev_opmode == QDF_P2P_CLIENT_MODE))
+		    (vdev->vdev_mlme.vdev_opmode == QDF_P2P_CLIENT_MODE)) {
 			qdf_mem_copy(&crypto_key->macaddr, mac_addr,
 				     QDF_MAC_ADDR_SIZE);
-		else
+		} else if (vdev->vdev_mlme.vdev_opmode == QDF_NAN_DISC_MODE &&
+			   mac_addr &&
+			   !qdf_is_macaddr_zero((struct qdf_mac_addr *)mac_addr) &&
+			   !qdf_is_macaddr_broadcast((struct qdf_mac_addr *)mac_addr)) {
+			/* Preserve peer NMI for peer-specific NAN IGTK/BIGTK keys. */
+			qdf_mem_copy(&crypto_key->macaddr, mac_addr,
+				     QDF_MAC_ADDR_SIZE);
+		} else {
 			qdf_mem_copy(&crypto_key->macaddr,
 				     vdev->vdev_mlme.macaddr,
 				     QDF_MAC_ADDR_SIZE);
+		}
 	}
 	osif_debug("mac "QDF_MAC_ADDR_FMT,
 		   QDF_MAC_ADDR_REF(crypto_key->macaddr));
