@@ -862,7 +862,10 @@ void dl_xfer_cb(struct sdio_al_channel_handle *ch_handle,
 			hif_err("Max Rx HTC Payload = %d", g_dbg_payload_len);
 		}
 
-		nbuf = hif_sdio_get_nbuf(dev, payload_len + HTC_HEADER_LEN);
+		if (ch_handle->channel_id == QCN_SDIO_CH_1)
+			nbuf = qdf_nbuf_alloc(NULL, payload_len + HTC_HEADER_LEN, 0, 4, false);
+		else
+			nbuf = hif_sdio_get_nbuf(dev, payload_len + HTC_HEADER_LEN);
 		if (!nbuf) {
 			hif_err("Failed to alloc rx buffer");
 			QDF_BUG(false);
