@@ -278,19 +278,13 @@ static void hif_rtpm_debugfs_remove(void)
  *
  * This function will init all the Runtime PM config.
  *
- * On some buses (e.g. SDIO) the generic bus core never enables runtime PM
- * for @dev (no MMC_CAP_POWER_OFF_CARD), so nobody else owns it; enable it
- * here in that case. On buses where the bus core (or some other layer)
- * already enabled it (e.g. PCIe/AHB), leave that alone.
+ * pm_runtime_enable()/disable() are owned by the bus driver (e.g. the SDIO
+ * probe/remove), not by this function.
  *
  * Return: void
  */
 static void hif_rtpm_init(struct device *dev, int delay)
 {
-#ifdef CONFIG_SDIO
-	pm_runtime_set_active(dev);
-	pm_runtime_enable(dev);
-#endif
 	pm_runtime_set_autosuspend_delay(dev, delay);
 	pm_runtime_use_autosuspend(dev);
 	pm_runtime_allow(dev);
@@ -312,11 +306,6 @@ static void hif_rtpm_exit(struct device *dev)
 	pm_runtime_get_noresume(dev);
 	pm_runtime_set_active(dev);
 	pm_runtime_forbid(dev);
-
-#ifdef CONFIG_SDIO
-	pm_runtime_dont_use_autosuspend(dev);
-	pm_runtime_disable(dev);
-#endif
 }
 
 
