@@ -23,7 +23,7 @@
 
 static uint32_t qdf_talloc_test_alloc_free(void)
 {
-	uint32_t value;
+	uint32_t value = 0;
 	uint32_t *root;
 	uint32_t *child;
 
