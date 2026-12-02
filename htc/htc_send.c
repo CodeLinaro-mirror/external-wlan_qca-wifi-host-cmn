@@ -3124,7 +3124,11 @@ void htc_system_resume(HTC_HANDLE htc)
 		if (endpoint->service_id == 0)
 			continue;
 
-		htc_try_send(target, endpoint, NULL);
+		if (endpoint->service_id == HTT_DATA_MSG_SVC) {
+			htc_send_data_pkt((HTC_HANDLE )target, NULL, 0);
+		} else {
+			htc_try_send(target, endpoint, NULL);
+		}
 	}
 }
 #endif
